@@ -31,8 +31,8 @@ view_box = svg_root.attrib.get("viewBox", "").replace(",", " ").split()
 require(len(view_box) == 4, "the Lion and Sun SVG must declare a four-value viewBox")
 svg_width, svg_height = float(view_box[2]), float(view_box[3])
 require(svg_width > 0 and svg_height > 0, "the SVG viewBox dimensions must be positive")
-require(abs((svg_width / svg_height) - (280 / 250)) < 0.001,
-        "the drawable's expected artwork aspect ratio no longer matches the source SVG")
+require(abs((svg_width / svg_height) - (280 / 350)) < 0.001,
+        "the drawable's expected artwork aspect ratio no longer matches the expanded source SVG")
 
 # Check the generated color and monochrome art plus all legacy density outputs.
 color_art = RES / "drawable-nodpi/elora_lion_sun_uploaded.png"
