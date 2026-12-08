@@ -1377,6 +1377,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return;
         }
 
+        // Do not capture/rebuild fragment display lists when the smoothness profile
+        // has disabled blur. A static translucent tab surface is used instead.
+        if (getActiveTabSource() == null) {
+            for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
+                final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
+                if (fragment instanceof TabFragmentDelegate) {
+                    fragment.setParentGlass(null, null);
+                }
+            }
+            return;
+        }
+
         final int updateLayoutHeight = updateLayoutWrapper != null && updateLayoutWrapper.isUpdateLayoutVisible() ? dp(UpdateLayoutWrapper.HEIGHT) : 0;
         final int bottom = contentView.getHeight() - navigationBarHeight - updateLayoutHeight - dp(DialogsActivity.MAIN_TABS_MARGIN);
         final int top = bottom - dp(DialogsActivity.MAIN_TABS_HEIGHT);
