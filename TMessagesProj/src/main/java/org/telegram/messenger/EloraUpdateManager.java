@@ -37,6 +37,13 @@ public final class EloraUpdateManager {
 
     public static void check(Activity activity) {
         if (activity == null || activity.isFinishing() || BuildConfig.DEBUG_VERSION) return;
+        AlertDialog checking = new AlertDialog.Builder(activity)
+                .setTitle("ELORA")
+                .setMessage("در حال بررسی نسخه برنامه…")
+                .setCancelable(false)
+                .create();
+        checking.show();
+        checking.setCanceledOnTouchOutside(false);
         executor.execute(() -> {
             HttpURLConnection connection = null;
             try {
@@ -48,8 +55,8 @@ public final class EloraUpdateManager {
                 }
                 connection = (HttpURLConnection) new URL(API + installedCode).openConnection();
                 connection.setRequestMethod("GET");
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(12000);
+                connection.setConnectTimeout(6000);
+                connection.setReadTimeout(6000);
                 connection.setUseCaches(false);
                 int status = connection.getResponseCode();
                 if (status != HttpURLConnection.HTTP_OK) throw new IllegalStateException("Update API HTTP " + status);
@@ -63,6 +70,7 @@ public final class EloraUpdateManager {
                 boolean blocked = result.optBoolean("blocked", false);
                 JSONObject latest = result.optJSONObject("latest");
                 main.post(() -> {
+                    if (checking.isShowing()) checking.dismiss();
                     if (activity.isFinishing() || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) return;
                     if (blocked) {
                         String reason = result.optString("reason", "ورژن فعلی برنامه منسوخ شده است لطفا برنامه رو آپدیت کنید.");
@@ -76,6 +84,7 @@ public final class EloraUpdateManager {
                 });
             } catch (Exception error) {
                 android.util.Log.w("ELORA-UPDATE", "Update check failed", error);
+                main.post(() -> { if (checking.isShowing()) checking.dismiss(); });
             } finally {
                 if (connection != null) connection.disconnect();
             }
