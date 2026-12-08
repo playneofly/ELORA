@@ -36,7 +36,7 @@ public final class EloraUpdateManager {
     private EloraUpdateManager() {}
 
     public static void check(Activity activity) {
-        if (activity == null || activity.isFinishing()) return;
+        if (activity == null || activity.isFinishing() || BuildConfig.DEBUG_VERSION) return;
         executor.execute(() -> {
             HttpURLConnection connection = null;
             try {
@@ -122,6 +122,7 @@ public final class EloraUpdateManager {
                         dismissedThisSessionCode = nextCode)
                 .setCancelable(true)
                 .create();
+        dialog.setOnCancelListener(d -> dismissedThisSessionCode = nextCode);
         dialog.show();
     }
 
