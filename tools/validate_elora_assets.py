@@ -33,6 +33,12 @@ svg_width, svg_height = float(view_box[2]), float(view_box[3])
 require(svg_width > 0 and svg_height > 0, "the SVG viewBox dimensions must be positive")
 require(abs((svg_width / svg_height) - (380 / 540)) < 0.001,
         "the drawable's expected artwork aspect ratio no longer matches the corrected source SVG")
+svg_declared_width = float(re.sub(r"[^0-9.]", "", svg_root.attrib.get("width", "0")))
+svg_declared_height = float(re.sub(r"[^0-9.]", "", svg_root.attrib.get("height", "0")))
+require(svg_declared_width > 0 and svg_declared_height > 0,
+        "the SVG must declare positive intrinsic dimensions")
+require(abs((svg_declared_width / svg_declared_height) - (svg_width / svg_height)) < 0.001,
+        "the SVG intrinsic dimensions and viewBox aspect ratios must match")
 
 # Check the generated color and monochrome art plus all legacy density outputs.
 color_art = RES / "drawable-nodpi/elora_lion_sun_uploaded.png"
@@ -93,6 +99,22 @@ color_xml = RES / "drawable/elora_lion_sun.xml"
 mono_xml = RES / "drawable/elora_lion_sun_monochrome.xml"
 require(color_xml.is_file() and mono_xml.is_file(),
         "adaptive icon drawable wrappers are missing")
+for icon_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+    adaptive_path = RES / "mipmap-anydpi-v26" / icon_name
+    require(adaptive_path.is_file(), f"adaptive launcher resource is missing: {adaptive_path.relative_to(ROOT)}")
+    adaptive = ET.parse(adaptive_path).getroot()
+    require(adaptive.tag.endswith("adaptive-icon"), f"{icon_name} must be an adaptive icon")
+    foreground = adaptive.find("{http://schemas.android.com/apk/res/android}foreground")
+    monochrome_node = adaptive.find("{http://schemas.android.com/apk/res/android}monochrome")
+    require(foreground is not None and foreground.attrib.get("{http://schemas.android.com/apk/res/android}drawable") == "@drawable/elora_lion_sun",
+            f"{icon_name} must use the complete ELORA foreground")
+    require(monochrome_node is not None and monochrome_node.attrib.get("{http://schemas.android.com/apk/res/android}drawable") == "@drawable/elora_lion_sun_monochrome",
+            f"{icon_name} must use the ELORA monochrome mask")
+
+manifest = (ROOT / "TMessagesProj/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+require('android:icon="@mipmap/ic_launcher"' in manifest and
+        'android:roundIcon="@mipmap/ic_launcher_round"' in manifest,
+        "the Android application manifest must point to the ELORA launcher icons")
 require("@drawable/elora_lion_sun_uploaded" in color_xml.read_text(encoding="utf-8"),
         "the adaptive icon color wrapper points to the wrong artwork")
 require("@drawable/elora_lion_sun_monochrome_uploaded" in mono_xml.read_text(encoding="utf-8"),
