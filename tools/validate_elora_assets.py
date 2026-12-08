@@ -40,6 +40,14 @@ require(svg_declared_width > 0 and svg_declared_height > 0,
 require(abs((svg_declared_width / svg_declared_height) - (svg_width / svg_height)) < 0.001,
         "the SVG intrinsic dimensions and viewBox aspect ratios must match")
 
+# Confirm the exact user-uploaded icon is the source for launcher generation.
+uploaded_icon = ROOT / "IMG_20261208_235520_299.jpg"
+require(uploaded_icon.is_file(), "the new user-uploaded ELORA app icon is missing")
+with Image.open(uploaded_icon) as source_icon:
+    require(source_icon.format == "JPEG", "the uploaded launcher source must remain the original JPEG")
+    require(source_icon.width >= 256 and source_icon.height >= 256,
+            "the uploaded launcher source has unexpectedly small dimensions")
+
 # Check the generated color and monochrome art plus all legacy density outputs.
 color_art = RES / "drawable-nodpi/elora_lion_sun_uploaded.png"
 mono_art = RES / "drawable-nodpi/elora_lion_sun_monochrome_uploaded.png"
