@@ -12,14 +12,21 @@ RES = ROOT / "TMessagesProj/src/main/res"
 if not SVG.is_file():
     raise SystemExit(f"Missing source artwork: {SVG}")
 
-# The expanded source viewBox includes the complete emblem, including the formerly clipped upper artwork.
-# Keep its 280:350 ratio in every generated asset.
-art_bytes = cairosvg.svg2png(url=str(SVG), output_width=320, output_height=400)
+# Render the complete original paths in the corrected 380:540 source bounds.
+art_bytes = cairosvg.svg2png(url=str(SVG), output_width=280, output_height=400)
 art = Image.open(BytesIO(art_bytes)).convert("RGBA")
+art_bounds = art.getchannel("A").getbbox()
+if art_bounds is None:
+    raise SystemExit("ELORA logo SVG rendered no visible artwork")
+left, top, right, bottom = art_bounds
+if left < 3 or top < 3 or right > art.width - 3 or bottom > art.height - 3:
+    raise SystemExit(
+        f"ELORA SVG still clips artwork at its viewBox edge: {art_bounds} in {art.size}"
+    )
 # Adaptive icon masks can crop artwork outside the centered 66% safe zone.
 # Keep the complete emblem inside that zone on Android launchers (including HyperOS).
 foreground = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-adaptive_art = art.resize((250, 312), Image.Resampling.LANCZOS)
+adaptive_art = art.resize((218, 312), Image.Resampling.LANCZOS)
 foreground.alpha_composite(
     adaptive_art,
     ((512 - adaptive_art.width) // 2, (512 - adaptive_art.height) // 2),
@@ -53,7 +60,7 @@ for density, size in {
         fill="#081A14",
     )
     # Legacy launcher icons use a slightly larger mark, still inset from round masks.
-    legacy_art = art.resize((round(size * 300 / 512), round(size * 375 / 512)),
+    legacy_art = art.resize((round(size * 263 / 512), round(size * 375 / 512)),
                             Image.Resampling.LANCZOS)
     mark = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     mark.alpha_composite(
