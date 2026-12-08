@@ -163,7 +163,7 @@ public final class EloraUpdateManager {
                 connection.setRequestProperty("User-Agent", "ELORA-Android-Updater");
                 int status = connection.getResponseCode();
                 if (status < 200 || status >= 300) throw new IllegalStateException("Download HTTP " + status);
-                long expected = connection.getContentLengthLong();
+                long expected = connection.getContentLength();
                 if (expected > 300L * 1024L * 1024L) throw new IllegalStateException("APK is too large");
                 try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(apk)) {
                     byte[] buffer = new byte[64 * 1024];
