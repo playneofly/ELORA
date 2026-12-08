@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07130f">
+  <title>مدیریت ELORA</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">E</span><div><strong>ELORA</strong><small>پنل انتشار و کنترل نسخه</small></div></div>
+      <button id="logout" class="ghost hidden" type="button">خروج</button>
+    </header>
+    <section id="login-view" class="login-card">
+      <div class="eyebrow">ADMIN ACCESS</div>
+      <h1>ورود به پنل مدیریت</h1>
+      <p class="muted">برای مدیریت انتشار و وضعیت نسخه‌های ELORA وارد شوید.</p>
+      <form id="login-form">
+        <label for="password">رمز عبور مدیر</label>
+        <input id="password" type="password" autocomplete="current-password" required maxlength="512" placeholder="رمز عبور">
+        <button class="primary full" type="submit">ورود به پنل</button>
+      </form>
+      <p id="login-error" class="error" role="alert"></p>
+    </section>
+    <section id="panel-view" class="hidden">
+      <div class="welcome">
+        <div><div class="eyebrow">CONTROL CENTER</div><h1>مدیریت نسخه‌ها</h1><p class="muted">انتشار نسخه، آپدیت اجباری و مسدودسازی نسخه‌های قدیمی</p></div>
+        <span class="live"><i></i> متصل</span>
+      </div>
+      <section class="card">
+        <div class="section-head"><div><h2>انتشار نسخه جدید</h2><p class="muted">فایل APK را ابتدا در GitHub Releases قرار دهید و لینک مستقیم آن را اینجا وارد کنید.</p></div><span class="number">01</span></div>
+        <form id="release-form" class="form-grid">
+          <div><label for="version-name">شماره نسخه نمایشی</label><input id="version-name" required placeholder="مثلاً 1.5.8"></div>
+          <div><label for="version-code">versionCode اندروید</label><input id="version-code" type="number" min="1" step="1" required placeholder="مثلاً 7408"></div>
+          <div class="wide"><label for="release-title">عنوان آپدیت</label><input id="release-title" required maxlength="120" placeholder="مثلاً ELORA 1.5.8 منتشر شد"></div>
+          <div class="wide"><label for="changelog">تغییرات این نسخه</label><textarea id="changelog" rows="5" required maxlength="8000" placeholder="قابلیت‌های جدید، بهبودها و رفع اشکال‌ها را بنویسید..."></textarea></div>
+          <div class="wide"><label for="download-url">لینک مستقیم APK از GitHub Releases</label><input id="download-url" type="url" required dir="ltr" placeholder="https://github.com/.../releases/download/.../ELORA.apk"></div>
+          <label class="check wide"><input id="force-update" type="checkbox"><span><b>آپدیت اجباری</b><small>پنجره آپدیت برای نسخه‌های قدیمی نمایش داده شود؛ کاربر بتواند فعلاً رد کند.</small></span></label>
+          <div class="wide"><button class="primary" type="submit">انتشار نسخه برای کاربران</button></div>
+        </form>
+        <p id="release-message" class="notice" role="status"></p>
+      </section>
+      <section class="card">
+        <div class="section-head"><div><h2>مسدودسازی نسخه</h2><p class="muted">کاربرانی که دقیقاً این versionCode را دارند، صفحه مسدودسازی غیرقابل رد کردن می‌بینند.</p></div><span class="number">02</span></div>
+        <form id="block-form" class="form-grid">
+          <div><label for="block-name">شماره نسخه</label><input id="block-name" required placeholder="مثلاً 1.5.0"></div>
+          <div><label for="block-code">versionCode</label><input id="block-code" type="number" min="1" step="1" required placeholder="مثلاً 7400"></div>
+          <div class="wide"><label for="block-reason">پیام صفحه مسدودسازی</label><input id="block-reason" placeholder="این نسخه منسوخ شده است. لطفاً برنامه را آپدیت کنید."></div>
+          <div class="wide"><button class="danger" type="submit">مسدودسازی این نسخه</button></div>
+        </form>
+        <p id="block-message" class="notice" role="status"></p>
+        <div id="blocked-list" class="list"></div>
+      </section>
+      <section class="card">
+        <div class="section-head"><div><h2>نسخه‌های منتشرشده</h2><p class="muted">آخرین نسخه فعال و تاریخچه نسخه‌ها</p></div><span class="number">03</span></div>
+        <div id="release-list" class="list"></div>
+      </section>
+      <footer>ELORA • Update Management</footer>
+    </section>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
