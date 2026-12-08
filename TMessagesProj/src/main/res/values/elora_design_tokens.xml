@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="elora_glass_radius">18dp</dimen>
+    <dimen name="elora_glass_stroke_width">1dp</dimen>
+    <dimen name="elora_card_padding">16dp</dimen>
+    <dimen name="elora_section_spacing">12dp</dimen>
+    <dimen name="elora_header_height">56dp</dimen>
+    <dimen name="elora_emblem_size">32dp</dimen>
+</resources>
