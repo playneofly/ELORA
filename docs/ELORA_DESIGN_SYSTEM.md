@@ -52,9 +52,16 @@ Shared dimensions are defined in `res/values/elora_design_tokens.xml`. Use share
 - Android 12+ uses the ELORA emblem, emerald splash background and wordmark branding image.
 - Earlier Android versions use the static emerald splash drawable.
 
+## Home screen implementation
+
+- The main chats header uses the ELORA wordmark, centered lion-and-sun emblem and emerald gradient with a restrained gold divider.
+- Main chat rows use inset rounded translucent surfaces with subtle borders; selection, unread counts and Telegram's existing interaction behavior remain owned by the upstream dialog cell.
+- The existing Telegram main tab container is retained rather than duplicated. Its glass blur remains progressive enhancement, while ELORA applies emerald/turquoise/gold tab colors and an emerald unread counter locally without recoloring the rest of Telegram.
+- Search remains the upstream functional search flow, with its existing blurred search field and filters. No replacement search implementation is introduced.
+
 ## Layout and localization
 
-- Mirror directional layout elements for Persian RTL and English LTR using Android's start/end layout attributes and locale-aware direction handling.
+- Keep Android's locale-aware RTL/LTR behavior and start/end layout attributes; the app's existing Persian and English direction handling is retained.
 - Keep brand mark optically centered even when the wordmark is aligned to the language-specific edge.
 - Do not use decorative Persian patterns as substitutes for navigation or controls.
 - Preserve Telegram network, protocol and attribution identifiers required by the upstream client.
@@ -68,4 +75,4 @@ Shared dimensions are defined in `res/values/elora_design_tokens.xml`. Use share
 
 ## Implementation boundary
 
-Phase 1 establishes the design tokens and reusable surfaces. Phase 2 adds the brand emblem, wordmark, launcher variants and splash identity. Neither phase applies the full glass redesign to chat lists, conversation screens or settings; those are later UI implementation phases. Android compilation and physical-device rendering are still required before release.
+Phase 1 establishes the design tokens and reusable surfaces. Phase 2 adds the brand emblem, wordmark, launcher variants and splash identity. The first home-screen slice now includes the branded header, inset chat-row surfaces and ELORA-styled existing bottom tabs. Conversation screens and settings still need their own design pass. Android compilation and physical-device rendering are still required before release.
