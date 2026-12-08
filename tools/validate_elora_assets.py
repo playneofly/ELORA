@@ -112,8 +112,8 @@ for icon_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
     require(adaptive_path.is_file(), f"adaptive launcher resource is missing: {adaptive_path.relative_to(ROOT)}")
     adaptive = ET.parse(adaptive_path).getroot()
     require(adaptive.tag.endswith("adaptive-icon"), f"{icon_name} must be an adaptive icon")
-    foreground = adaptive.find("{http://schemas.android.com/apk/res/android}foreground")
-    monochrome_node = adaptive.find("{http://schemas.android.com/apk/res/android}monochrome")
+    foreground = adaptive.find("foreground")
+    monochrome_node = adaptive.find("monochrome")
     require(foreground is not None and foreground.attrib.get("{http://schemas.android.com/apk/res/android}drawable") == "@drawable/elora_lion_sun",
             f"{icon_name} must use the complete ELORA foreground")
     require(monochrome_node is not None and monochrome_node.attrib.get("{http://schemas.android.com/apk/res/android}drawable") == "@drawable/elora_lion_sun_monochrome",
