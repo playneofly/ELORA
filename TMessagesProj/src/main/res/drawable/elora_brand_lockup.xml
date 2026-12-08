@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="224dp"
+    android:viewportWidth="320"
+    android:viewportHeight="224">
+    <path android:fillColor="#00000000" android:strokeColor="#E4D2A0"
+        android:strokeWidth="2.4" android:pathData="M160,18 A54,54 0,1 1,159.9 18" />
+    <path android:fillColor="#00000000" android:strokeColor="#C6A45C"
+        android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:pathData="M160,8 L160,16 M160,128 L160,136 M104,72 L112,72 M208,72 L216,72 M120,32 L126,38 M194,106 L200,112 M200,32 L194,38 M126,106 L120,112" />
+    <path android:fillColor="#C6A45C" android:strokeColor="#E4D2A0"
+        android:strokeWidth="1.1" android:strokeLineJoin="round"
+        android:pathData="M132,82 C126,73 128,61 135,53 C143,44 153,43 160,43 C169,36 180,41 185,49 L198,52 L190,61 L201,69 L190,76 C188,87 178,94 165,94 L164,111 L156,111 L154,94 L143,94 L140,111 L132,111 L132,84 Z" />
+    <path android:fillColor="#10271E" android:pathData="M177,56 C183,54 188,57 190,61 L184,65 L178,63 Z" />
+    <path android:fillColor="#10271E" android:pathData="M187,72 C192,71 196,73 198,76 C194,80 190,80 186,78 Z" />
+    <path android:fillColor="#10271E" android:pathData="M149,62 C153,58 158,58 162,62 C158,66 153,66 149,62 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#10271E"
+        android:strokeWidth="2" android:strokeLineCap="round"
+        android:pathData="M143,51 C136,45 135,37 140,31 C145,36 148,42 148,48 M156,45 C153,38 155,31 161,26 C166,33 166,39 163,45 M170,47 C174,39 181,36 188,38 C185,45 180,50 173,52" />
+    <path android:fillColor="#00000000" android:strokeColor="#E4D2A0"
+        android:strokeWidth="4.4" android:strokeLineCap="square"
+        android:strokeLineJoin="round"
+        android:pathData="M62,164 L96,164 M62,164 L62,208 L96,208 M62,186 L91,186
+            M112,164 L112,208 L144,208
+            M160,164 L192,164 L192,208 L160,208 Z
+            M208,208 L208,164 L232,164 C252,164 252,186 232,186 L208,186 M229,186 L253,208
+            M266,208 L278,164 L290,208 M270,194 L286,194" />
+</vector>
