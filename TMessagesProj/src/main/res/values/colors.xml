@@ -8,4 +8,17 @@
     <color name="widget_divider">#d9d9d9</color>
     <color name="widget_action_text">#8B8D8F</color>
     <color name="widget_edit_text">#999999</color>
+
+    <!-- ELORA Persian Glass palette -->
+    <color name="elora_emerald_950">#081A14</color>
+    <color name="elora_emerald_900">#10271E</color>
+    <color name="elora_emerald_800">#174B38</color>
+    <color name="elora_emerald_700">#21664B</color>
+    <color name="elora_turquoise">#35B8A4</color>
+    <color name="elora_gold">#C6A45C</color>
+    <color name="elora_gold_light">#E4D2A0</color>
+    <color name="elora_text_primary">#F1F2E9</color>
+    <color name="elora_text_secondary">#AABBB0</color>
+    <color name="elora_glass_fill">#12FFFFFF</color>
+    <color name="elora_glass_stroke">#35FFFFFF</color>
 </resources>
