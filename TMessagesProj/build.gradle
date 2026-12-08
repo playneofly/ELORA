@@ -290,6 +290,7 @@ preBuild.dependsOn checkVisibility
 tasks.register("generateEloraLauncherIcons") {
     def sourceImage = rootProject.file("IMG_20261208_235520_299.jpg")
     def densitySizes = [ "mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192 ]
+    def adaptiveSizes = [ "mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432 ]
     outputs.files(densitySizes.keySet().collectMany { density ->
         def folder = file("src/main/res/mipmap-${density}")
         def standaloneFolder = file("../TMessagesProj_AppStandalone/src/main/res/mipmap-${density}")
@@ -321,26 +322,41 @@ tasks.register("generateEloraLauncherIcons") {
         int cropW = maxX - minX + 1, cropH = maxY - minY + 1
         def background = new java.awt.Color(7, 22, 40, 255)
         densitySizes.each { density, size ->
+            int adaptiveSize = adaptiveSizes[density]
             def dir = file("src/main/res/mipmap-${density}")
             dir.mkdirs()
-            def foreground = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+
+            // Adaptive icon foreground uses Android's 108dp canvas and a centered safe area.
+            def foreground = new java.awt.image.BufferedImage(adaptiveSize, adaptiveSize, java.awt.image.BufferedImage.TYPE_INT_ARGB)
             def fg = foreground.createGraphics()
             fg.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             fg.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
-            double scale = Math.min((size * 0.88d) / cropW, (size * 0.88d) / cropH)
-            int drawW = Math.max(1, (int)Math.round(cropW * scale))
-            int drawH = Math.max(1, (int)Math.round(cropH * scale))
-            int left = (size - drawW) / 2, top = (size - drawH) / 2
-            fg.drawImage(source, left, top, left + drawW, top + drawH, minX, minY, maxX + 1, maxY + 1, null)
+            double adaptiveScale = Math.min((adaptiveSize * 0.68d) / cropW, (adaptiveSize * 0.68d) / cropH)
+            int adaptiveW = Math.max(1, (int)Math.round(cropW * adaptiveScale))
+            int adaptiveH = Math.max(1, (int)Math.round(cropH * adaptiveScale))
+            int adaptiveLeft = (adaptiveSize - adaptiveW) / 2, adaptiveTop = (adaptiveSize - adaptiveH) / 2
+            fg.drawImage(source, adaptiveLeft, adaptiveTop, adaptiveLeft + adaptiveW, adaptiveTop + adaptiveH, minX, minY, maxX + 1, maxY + 1, null)
             fg.dispose()
             javax.imageio.ImageIO.write(foreground, "png", new File(dir, "icon_foreground.png"))
             javax.imageio.ImageIO.write(foreground, "png", new File(dir, "icon_foreground_round.png"))
+
+            // Legacy launcher icons use the standard 48dp canvas.
+            def legacyArt = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def art = legacyArt.createGraphics()
+            art.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            double legacyScale = Math.min((size * 0.88d) / cropW, (size * 0.88d) / cropH)
+            int legacyW = Math.max(1, (int)Math.round(cropW * legacyScale))
+            int legacyH = Math.max(1, (int)Math.round(cropH * legacyScale))
+            int legacyLeft = (size - legacyW) / 2, legacyTop = (size - legacyH) / 2
+            art.drawImage(source, legacyLeft, legacyTop, legacyLeft + legacyW, legacyTop + legacyH, minX, minY, maxX + 1, maxY + 1, null)
+            art.dispose()
             def legacy = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
             def lg = legacy.createGraphics()
             lg.setColor(background); lg.fillRect(0, 0, size, size)
-            lg.drawImage(foreground, 0, 0, null); lg.dispose()
+            lg.drawImage(legacyArt, 0, 0, null); lg.dispose()
             javax.imageio.ImageIO.write(legacy, "png", new File(dir, "ic_launcher.png"))
             javax.imageio.ImageIO.write(legacy, "png", new File(dir, "ic_launcher_round.png"))
+
             def standaloneDir = file("../TMessagesProj_AppStandalone/src/main/res/mipmap-${density}")
             standaloneDir.mkdirs()
             javax.imageio.ImageIO.write(foreground, "png", new File(standaloneDir, "icon_foreground_sa.png"))
