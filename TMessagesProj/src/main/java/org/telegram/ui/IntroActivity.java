@@ -997,7 +997,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 TextView messageTextView = ch.findViewWithTag(pagerMessageTag);
                 messageTextView.setTextColor(0xFFAABBB0);
             }
-        } else Intro.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        } else Intro.setBackgroundColor(0xFF081A14);
     }
 
     private int glTexturesColor;
@@ -1027,14 +1027,14 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             final int logoColor = 0xFFE4D2A0;
             if (logoDrawable != null && logoColor != lastLogoColor) {
                 lastLogoColor = logoColor;
-                logoDrawable.setColorFilter(logoColor, PorterDuff.Mode.MULTIPLY);
+                logoDrawable.setColorFilter(logoColor, PorterDuff.Mode.SRC_IN);
             }
-            fragmentView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+            fragmentView.setBackgroundColor(0xFF081A14);
             if (switchLanguageTextView != null) {
-                switchLanguageTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
+                switchLanguageTextView.setTextColor(0xFFE4D2A0);
             }
             if (startMessagingButton != null) {
-                startMessagingButton.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText));
+                startMessagingButton.setTextColor(0xFF081A14);
                 Theme.setSelectorDrawableColor(startMessagingButton.getBackground(), 0xFF21664B, true);
             }
             final int darkThemeColor = 0xFF35B8A4;
@@ -1093,6 +1093,6 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     @Override
     public boolean isLightStatusBar() {
         int color = Theme.getColor(Theme.key_windowBackgroundWhite, null, true);
-        return ColorUtils.calculateLuminance(color) > 0.7f;
+        return false;
     }
 }
