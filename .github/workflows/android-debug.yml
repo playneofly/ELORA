@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: elora-android-${{ github.ref }}
+  group: elora-android-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -68,6 +68,7 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check cairosvg pillow
           python tools/generate_elora_brand_assets.py
+          python tools/validate_elora_assets.py
 
       - name: Build arm64 debug APK (retry transient repository limits)
         shell: bash
