@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: elora-qa-${{ github.ref }}
+  group: elora-android-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
