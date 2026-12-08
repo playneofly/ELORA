@@ -16,8 +16,14 @@ if not SVG.is_file():
 # Keep its 280:350 ratio in every generated asset.
 art_bytes = cairosvg.svg2png(url=str(SVG), output_width=320, output_height=400)
 art = Image.open(BytesIO(art_bytes)).convert("RGBA")
+# Adaptive icon masks can crop artwork outside the centered 66% safe zone.
+# Keep the complete emblem inside that zone on Android launchers (including HyperOS).
 foreground = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-foreground.alpha_composite(art, ((512 - art.width) // 2, (512 - art.height) // 2))
+adaptive_art = art.resize((250, 312), Image.Resampling.LANCZOS)
+foreground.alpha_composite(
+    adaptive_art,
+    ((512 - adaptive_art.width) // 2, (512 - adaptive_art.height) // 2),
+)
 
 foreground_path = RES / "drawable-nodpi/elora_lion_sun_uploaded.png"
 foreground_path.parent.mkdir(parents=True, exist_ok=True)
@@ -46,11 +52,18 @@ for density, size in {
         radius=radius,
         fill="#081A14",
     )
-    mark = foreground.resize((size, size), Image.Resampling.LANCZOS)
+    # Legacy launcher icons use a slightly larger mark, still inset from round masks.
+    legacy_art = art.resize((round(size * 300 / 512), round(size * 375 / 512)),
+                            Image.Resampling.LANCZOS)
+    mark = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    mark.alpha_composite(
+        legacy_art,
+        ((size - legacy_art.width) // 2, (size - legacy_art.height) // 2),
+    )
     icon.alpha_composite(mark)
     folder = RES / density
     folder.mkdir(parents=True, exist_ok=True)
     icon.save(folder / "ic_launcher.png", optimize=True)
     icon.save(folder / "ic_launcher_round.png", optimize=True)
 
-print("Generated ELORA color, monochrome, and density-specific launcher artwork.")
+print("Generated safe-zone adaptive artwork, monochrome mask, and inset legacy launcher icons.")
