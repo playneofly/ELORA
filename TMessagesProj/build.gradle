@@ -292,8 +292,10 @@ tasks.register("generateEloraLauncherIcons") {
     def densitySizes = [ "mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192 ]
     outputs.files(densitySizes.keySet().collectMany { density ->
         def folder = file("src/main/res/mipmap-${density}")
+        def standaloneFolder = file("../TMessagesProj_AppStandalone/src/main/res/mipmap-${density}")
         [new File(folder, "ic_launcher.png"), new File(folder, "ic_launcher_round.png"),
-         new File(folder, "icon_foreground.png"), new File(folder, "icon_foreground_round.png")]
+         new File(folder, "icon_foreground.png"), new File(folder, "icon_foreground_round.png"),
+         new File(standaloneFolder, "ic_launcher_sa.png"), new File(standaloneFolder, "icon_foreground_sa.png")]
     })
     inputs.file(sourceImage)
     doLast {
@@ -339,6 +341,10 @@ tasks.register("generateEloraLauncherIcons") {
             lg.drawImage(foreground, 0, 0, null); lg.dispose()
             javax.imageio.ImageIO.write(legacy, "png", new File(dir, "ic_launcher.png"))
             javax.imageio.ImageIO.write(legacy, "png", new File(dir, "ic_launcher_round.png"))
+            def standaloneDir = file("../TMessagesProj_AppStandalone/src/main/res/mipmap-${density}")
+            standaloneDir.mkdirs()
+            javax.imageio.ImageIO.write(foreground, "png", new File(standaloneDir, "icon_foreground_sa.png"))
+            javax.imageio.ImageIO.write(legacy, "png", new File(standaloneDir, "ic_launcher_sa.png"))
         }
     }
 }
