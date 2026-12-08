@@ -1,38 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group android:scaleX="0.78" android:scaleY="0.78" android:pivotX="54" android:pivotY="54">
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.4"
-        android:pathData="M54,15 A39,39 0,1 1,53.9 15" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.2"
-        android:strokeLineCap="round"
-        android:pathData="M54,7 L54,13 M54,95 L54,101 M7,54 L13,54 M95,54 L101,54 M21,21 L26,26 M82,82 L87,87 M87,21 L82,26 M26,82 L21,87" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.1"
-        android:strokeLineJoin="round"
-        android:pathData="M29,64 C31,55 39,49 50,50 C57,50 62,54 67,53 C70,46 76,40 83,42 L91,45 L86,50 L92,55 L85,60 C82,65 75,66 69,62 L68,82 L62,82 L60,65 L47,65 L45,82 L39,82 L39,65 C35,66 32,65 29,64 Z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:pathData="M33,60 C25,60 22,54 25,47 C28,41 35,41 38,47" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.2"
-        android:strokeLineCap="round"
-        android:pathData="M84,58 L91,79 M81,59 L94,55 M86,62 L92,60" />
-    </group>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Open sun rays; no enclosing ring, frame or badge -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M54,5 L54,14 M54,78 L54,88 M17,44 L26,47 M82,47 L92,44 M27,17 L34,25 M74,69 L81,77 M81,17 L74,25 M34,69 L27,77 M8,29 L19,34 M89,59 L100,64 M8,64 L19,59 M89,34 L100,29" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,18 A22,22 0,1 1,53.9 18 Z" />
+    <!-- Original lion silhouette, profile facing right -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M18,65 C20,59 25,55 32,54 C35,47 42,42 50,42 C56,35 65,34 72,39 C77,35 84,36 89,41 L98,43 L91,49 L97,54 L88,59 C84,65 77,67 70,64 L68,80 L62,80 L60,65 L47,65 L44,81 L38,81 L38,65 C31,68 24,68 18,65 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,43 C49,47 47,52 49,58 C53,55 57,54 62,56 C64,50 61,45 54,43 Z M73,43 C78,40 84,41 88,45 L83,50 L76,49 Z M88,54 C91,53 94,54 96,56 C93,60 89,60 86,58 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round"
+        android:pathData="M22,63 C14,61 11,55 14,49 C17,43 24,43 29,48 C31,51 30,55 27,57" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"
+        android:pathData="M48,44 C43,37 45,31 51,27 M58,41 C56,33 60,27 67,25 M68,42 C72,35 79,33 85,36" />
 </vector>
