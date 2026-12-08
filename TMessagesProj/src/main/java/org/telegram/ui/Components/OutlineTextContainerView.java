@@ -86,6 +86,9 @@ public class OutlineTextContainerView extends FrameLayout implements Theme.Color
     private boolean forceUseCenter, forceUseCenter2, forceForceUseCenter;
 
     private final Theme.ResourcesProvider resourcesProvider;
+    private int eloraLabelColor;
+    private int eloraStrokeColor;
+    private int eloraActiveStrokeColor;
 
     public OutlineTextContainerView(Context context) {
         this(context, null);
@@ -139,17 +142,25 @@ public class OutlineTextContainerView extends FrameLayout implements Theme.Color
         invalidate();
     }
 
+    public void setEloraPalette(int labelColor, int strokeColor, int activeStrokeColor) {
+        eloraLabelColor = labelColor;
+        eloraStrokeColor = strokeColor;
+        eloraActiveStrokeColor = activeStrokeColor;
+        updateColor();
+        invalidate();
+    }
+
     public void updateColor() {
-        int textSelectionColor = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteHintText, resourcesProvider), Theme.getColor(Theme.key_windowBackgroundWhiteValueText, resourcesProvider), forceUseCenter && !forceForceUseCenter ? 0f : titleProgress);
+        int textSelectionColor = eloraLabelColor != 0 ? eloraLabelColor : ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteHintText, resourcesProvider), Theme.getColor(Theme.key_windowBackgroundWhiteValueText, resourcesProvider), forceUseCenter && !forceForceUseCenter ? 0f : titleProgress);
         textPaint.setColor(ColorUtils.blendARGB(textSelectionColor, Theme.getColor(Theme.key_text_RedBold, resourcesProvider), errorProgress));
-        int selectionColor = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourcesProvider), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourcesProvider), forceUseCenter && !forceForceUseCenter ? 0f : selectionProgress);
+        int selectionColor = eloraStrokeColor != 0 ? ColorUtils.blendARGB(eloraStrokeColor, eloraActiveStrokeColor, forceUseCenter && !forceForceUseCenter ? 0f : selectionProgress) : ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourcesProvider), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourcesProvider), forceUseCenter && !forceForceUseCenter ? 0f : selectionProgress);
         setColor(ColorUtils.blendARGB(selectionColor, Theme.getColor(Theme.key_text_RedBold, resourcesProvider), errorProgress));
     }
 
     private void applyThemeColorsOnDraw() {
-        int textSelectionColor = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteHintText, resourcesProvider), Theme.getColor(Theme.key_windowBackgroundWhiteValueText, resourcesProvider), forceUseCenter && !forceForceUseCenter ? 0f : titleProgress);
+        int textSelectionColor = eloraLabelColor != 0 ? eloraLabelColor : ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteHintText, resourcesProvider), Theme.getColor(Theme.key_windowBackgroundWhiteValueText, resourcesProvider), forceUseCenter && !forceForceUseCenter ? 0f : titleProgress);
         textPaint.setColor(ColorUtils.blendARGB(textSelectionColor, Theme.getColor(Theme.key_text_RedBold, resourcesProvider), errorProgress));
-        int selectionColor = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourcesProvider), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourcesProvider), forceUseCenter && !forceForceUseCenter ? 0f : selectionProgress);
+        int selectionColor = eloraStrokeColor != 0 ? ColorUtils.blendARGB(eloraStrokeColor, eloraActiveStrokeColor, forceUseCenter && !forceForceUseCenter ? 0f : selectionProgress) : ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourcesProvider), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourcesProvider), forceUseCenter && !forceForceUseCenter ? 0f : selectionProgress);
         outlinePaint.setColor(ColorUtils.blendARGB(selectionColor, Theme.getColor(Theme.key_text_RedBold, resourcesProvider), errorProgress));
     }
 
