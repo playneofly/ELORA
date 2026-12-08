@@ -264,6 +264,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         if (!hasMainTabs) {
             simpleActionBar.setBackButtonDrawable(new BackDrawable(false));
         }
+        // ELORA: consistent emerald glass identity for contact/search navigation.
+        simpleActionBar.setBackgroundResource(R.drawable.elora_action_bar_background);
 
         final SimpleActionBarMenu actionMode = simpleActionBar.createActionMode();
         actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(54), getString(R.string.Delete));

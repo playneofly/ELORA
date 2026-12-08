@@ -71,6 +71,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private int colorSelectedText;
     private int colorDefault;
     private boolean usePremiumCounter;
+    private boolean hasEloraPalette;
+    private int eloraCounterColor;
 
     private TabAnimation tabAnimation;
     private TLRPC.TL_attachMenuBot tabAnimationBot;
@@ -205,7 +207,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
                 premiumStarDrawable.setBounds(x, y, x + dp(14), y + dp(14));
                 premiumStarDrawable.draw(canvas);
             } else {
-                paintCounterBackground.setColor(ColorUtils.blendARGB(Theme.getColor(Theme.key_telegram_color), Theme.getColor(Theme.key_fill_RedNormal), isHasCounterErrorAnimator.getFloatValue()));
+                paintCounterBackground.setColor(ColorUtils.blendARGB(hasEloraPalette ? eloraCounterColor : Theme.getColor(Theme.key_telegram_color), Theme.getColor(Theme.key_fill_RedNormal), isHasCounterErrorAnimator.getFloatValue()));
                 canvas.drawRoundRect(tmpRectF, rInner, rInner, paintCounterBackground);
                 counter.setBounds(tmpRectF);
                 counter.draw(canvas);
@@ -219,6 +221,17 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     }
 
     private Drawable premiumStarDrawable;
+
+    /** Applies ELORA's emerald palette without changing the shared Telegram theme. */
+    public void setEloraPalette(int defaultColor, int selectedColor, int selectedTextColor, int counterColor) {
+        hasEloraPalette = true;
+        colorDefault = defaultColor;
+        colorSelected = selectedColor;
+        colorSelectedText = selectedTextColor;
+        eloraCounterColor = counterColor;
+        applyColors();
+        invalidate();
+    }
 
     public void setCounter(String text, boolean isError, boolean animated) {
         counter.setText(text, animated);
@@ -266,6 +279,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     @Override
     public void updateColors() {
+        if (hasEloraPalette) {
+            return;
+        }
         // every theme frame: applyColors allocates a color filter, so only when a color changed
         if (colorDefault != Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider) ||
             colorSelected != Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider) ||

@@ -380,6 +380,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
         tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
         tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
+        // Keep ELORA navigation accents local to these tabs; do not recolor Telegram's shared theme.
+        for (GlassTabView tab : tabs) {
+            tab.setEloraPalette(0xFFAABBB0, 0xFF35B8A4, 0xFFE4D2A0, 0xFF21664B);
+        }
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
@@ -1370,6 +1374,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     /** The tabs go to the capture of the page under them: the full width, the place of the shown tabs whatever they do. */
     private void blur3_updateFragmentsGlass() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || iBlur3SourceTabGlass == null || contentView == null) {
+            return;
+        }
+
+        // Do not capture/rebuild fragment display lists when the smoothness profile
+        // has disabled blur. A static translucent tab surface is used instead.
+        if (getActiveTabSource() == null) {
+            for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
+                final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
+                if (fragment instanceof TabFragmentDelegate) {
+                    fragment.setParentGlass(null, null);
+                }
+            }
             return;
         }
 

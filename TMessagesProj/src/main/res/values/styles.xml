@@ -7,9 +7,12 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:actionBarStyle">@style/ActionBar.Transparent.TMessages.Start</item>
-        <item name="android:colorBackground">@android:color/white</item>
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:colorBackground">@color/elora_emerald_950</item>
+        <item name="android:windowBackground">@drawable/elora_splash_background</item>
         <item name="android:windowContentOverlay">@null</item>
+        <item name="android:statusBarColor">@color/elora_emerald_950</item>
+        <item name="android:navigationBarColor">@color/elora_emerald_950</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:textViewStyle">@style/MyTextViewStyle</item>
     </style>
 
@@ -112,7 +115,7 @@
     <!--ACTION BAR-->
 
     <style name="ActionBar.Transparent.TMessages.Start" parent="android:style/Widget.Holo.Light.ActionBar">
-        <item name="android:background">#ff527da3</item>
+        <item name="android:background">#ff174b38</item>
         <item name="android:logo">@drawable/transparent</item>
         <item name="android:title">""</item>
     </style>

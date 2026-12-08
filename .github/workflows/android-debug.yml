@@ -1,0 +1,102 @@
+name: Build and publish ELORA APK
+
+on:
+  # Pushes to the working branch run a skipped gate job that cancels any stale build.
+  push:
+    branches:
+      - "elora/brand-identity"
+  workflow_dispatch:
+    inputs:
+      phase6_approved:
+        description: "Confirm Phase 6 release build is approved"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: elora-android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug:
+    if: (github.event_name == 'workflow_dispatch' && inputs.phase6_approved == true) || (github.event_name == 'push' && github.event.head_commit.message == 'Start ELORA Phase 6 APK build')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout ELORA and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android sdkmanager was not found in $ANDROID_HOME"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Generate launcher and splash artwork from the supplied Lion and Sun SVG
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pillow
+          python tools/generate_elora_brand_assets.py
+          python tools/validate_elora_assets.py
+
+      - name: Build arm64 debug APK (retry transient repository limits)
+        shell: bash
+        run: |
+          set -uo pipefail
+          chmod +x ./gradlew
+          for attempt in 1 2 3 4; do
+            echo "Gradle arm64 build attempt $attempt/4"
+            if ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace; then
+              APK_PATH="TMessagesProj_App/build/outputs/apk/afat/debug"
+              find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print
+              test -n "$(find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((attempt * 60))
+              echo "Build failed; waiting ${delay}s before retrying."
+              sleep "$delay"
+            fi
+          done
+          echo "Gradle arm64 build failed after four attempts."
+          exit 1
+
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: elora-debug-${{ github.run_number }}-${{ github.sha }}
+          name: ELORA Debug APK #${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk

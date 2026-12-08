@@ -205,7 +205,26 @@ public class Emoji {
         return emoji;
     }
 
+    private static Bitmap eloraIranFlagBitmap;
+    private static final Paint eloraIranFlagPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private static class EloraIranFlagEmojiDrawable extends EmojiDrawable {
+        @Override public void draw(Canvas canvas) {
+            if (eloraIranFlagBitmap == null) eloraIranFlagBitmap = BitmapFactory.decodeResource(ApplicationLoader.applicationContext.getResources(), R.drawable.elora_iran_flag_emoji);
+            if (eloraIranFlagBitmap != null) canvas.drawBitmap(eloraIranFlagBitmap, null, getBounds(), eloraIranFlagPaint);
+        }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+        @Override public void setAlpha(int alpha) { eloraIranFlagPaint.setAlpha(alpha); }
+        @Override public void setColorFilter(ColorFilter filter) { eloraIranFlagPaint.setColorFilter(filter); }
+        @Override public boolean isLoaded() { return eloraIranFlagBitmap != null; }
+        @Override public void preload() { if (eloraIranFlagBitmap == null) eloraIranFlagBitmap = BitmapFactory.decodeResource(ApplicationLoader.applicationContext.getResources(), R.drawable.elora_iran_flag_emoji); }
+    }
+
     public static EmojiDrawable getEmojiDrawable(CharSequence code) {
+        if ("\uD83C\uDDEE\uD83C\uDDF7".contentEquals(code)) {
+            EmojiDrawable drawable = new EloraIranFlagEmojiDrawable();
+            drawable.setBounds(0, 0, drawImgSize, drawImgSize);
+            return drawable;
+        }
         DrawableInfo info = getDrawableInfo(code);
         if (info == null) {
             if (code != null) {
