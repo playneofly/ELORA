@@ -14,7 +14,7 @@ import java.io.InputStream;
 
 /** Renders ELORA's original uploaded Lion and Sun SVG without distorting its proportions. */
 public final class ELORALionSunDrawable extends Drawable {
-    private static final float ARTWORK_ASPECT_RATIO = 280f / 250f;
+    private static final float ARTWORK_ASPECT_RATIO = 280f / 350f;
     private final SVG svg;
 
     public ELORALionSunDrawable(Context context) {
