@@ -391,6 +391,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     public static LaunchActivity instance;
 
+    private boolean eloraUpdateCheckStarted;
+
     public boolean voipLaunchedInBackground;
 
     public WindowAnimatedInsetsProvider getRootAnimatedInsetsListener() {
@@ -7234,6 +7236,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        if (!eloraUpdateCheckStarted) {
+            eloraUpdateCheckStarted = true;
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> org.telegram.messenger.EloraUpdateManager.check(this), 900);
+        }
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         PipCoordinator.getInstance().onActivityResume(this);
