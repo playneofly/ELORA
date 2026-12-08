@@ -36,7 +36,7 @@ Shared dimensions are defined in `res/values/elora_design_tokens.xml`. Use share
 
 ## Brand assets
 
-- `elora_lion_sun.xml`: gold-and-emerald emblem used by adaptive launcher icons and Android 12+ splash.
+- `elora_lion_sun.xml`: open, borderless gold-and-emerald lion-and-sun artwork with no enclosing ring or badge; used by launcher icons, welcome screen and sign-in screen.
 - `elora_lion_sun_monochrome.xml`: single-color version for themed Android icons.
 - `elora_wordmark.xml`: geometric ELORA wordmark used as the Android splash branding image.
 - `elora_brand_lockup.xml`: combined emblem and wordmark composition.
@@ -50,6 +50,7 @@ Shared dimensions are defined in `res/values/elora_design_tokens.xml`. Use share
 - Legacy density-specific launcher PNG fallbacks are also replaced with the ELORA lion-and-sun artwork.
 - Existing alternate launcher aliases remain available, but now use ELORA-branded variants.
 - Android 12+ uses the ELORA emblem, emerald splash background and wordmark branding image.
+- The welcome and phone sign-in screens use ELORA branding, emerald backgrounds, gold/turquoise accents and the borderless emblem instead of Telegram's welcome logo/animation.
 - Earlier Android versions use the static emerald splash drawable.
 
 ## Home screen implementation
@@ -75,4 +76,4 @@ Shared dimensions are defined in `res/values/elora_design_tokens.xml`. Use share
 
 ## Implementation boundary
 
-Phase 1 establishes the design tokens and reusable surfaces. Phase 2 adds the brand emblem, wordmark, launcher variants and splash identity. The first home-screen slice now includes the branded header, inset chat-row surfaces and ELORA-styled existing bottom tabs. Conversation screens and settings still need their own design pass. Android compilation and physical-device rendering are still required before release.
+Phase 1 establishes the design tokens and reusable surfaces. Phase 2 adds the brand emblem, wordmark, launcher variants and splash identity. The first home-screen slice now includes the branded header, inset chat-row surfaces and ELORA-styled existing bottom tabs. Conversation screens and settings still need their own design pass. The debug APK workflow now targets arm64-v8a only (not a universal multi-ABI build) to reduce build time. Android compilation and physical-device rendering are still required before release.
