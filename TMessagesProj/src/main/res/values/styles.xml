@@ -7,9 +7,12 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:actionBarStyle">@style/ActionBar.Transparent.TMessages.Start</item>
-        <item name="android:colorBackground">@android:color/white</item>
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:colorBackground">@color/elora_emerald_950</item>
+        <item name="android:windowBackground">@drawable/elora_splash_background</item>
         <item name="android:windowContentOverlay">@null</item>
+        <item name="android:statusBarColor">@color/elora_emerald_950</item>
+        <item name="android:navigationBarColor">@color/elora_emerald_950</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:textViewStyle">@style/MyTextViewStyle</item>
     </style>
 
@@ -71,18 +74,6 @@
         <item name="android:windowActionBar">false</item>
     </style>
 
-    <style name="scrollbarShapeStyle">
-        <item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
-        <item name="android:scrollbarStyle">insideInset</item>
-        <item name="android:scrollbars">vertical</item>
-        <item name="android:fadeScrollbars">true</item>
-        <item name="android:scrollbarThumbVertical">@drawable/scrollbar_vertical_thumb_inset</item>
-        <item name="android:scrollbarTrackVertical">@null</item>
-        <item name="android:scrollbarSize">8dp</item>
-        <item name="android:scrollbarFadeDuration">250</item>
-        <item name="android:scrollbarDefaultDelayBeforeFade">400</item>
-    </style>
-
     <!-- TextView -->
 
     <style name="MyTextViewStyle" parent="android:Widget.Holo.Light.TextView">
@@ -112,7 +103,7 @@
     <!--ACTION BAR-->
 
     <style name="ActionBar.Transparent.TMessages.Start" parent="android:style/Widget.Holo.Light.ActionBar">
-        <item name="android:background">#ff527da3</item>
+        <item name="android:background">#ff174b38</item>
         <item name="android:logo">@drawable/transparent</item>
         <item name="android:title">""</item>
     </style>
@@ -148,7 +139,6 @@
         <item name="android:windowIsFloating">true</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowFullscreen">false</item>
-
         <item name="android:itemTextAppearance">@style/ActionBar.Transparent.TMessages.Item</item>
         <item name="android:listViewStyle">@style/Theme.TMessages.ListView</item>
         <item name="android:listChoiceBackgroundIndicator">@drawable/list_selector_ex</item>
@@ -174,7 +164,6 @@
 
     <style name="Theme.TMessages.AppWidget" parent="Base.Theme.TMessages.AppWidget">
         <item name="widgetBackgroundCornerRadius">@dimen/app_widget_background_corner_radius</item>
-
         <item name="widgetPreviewTitle"/>
         <item name="widgetPreviewContent"/>
         <item name="widgetPreviewTime"/>
@@ -192,7 +181,7 @@
 
     <style name="Theme.TMessages.AppWidget.Preview2">
         <item name="widgetPreviewTitle">Rex</item>
-        <item name="widgetPreviewContent">It\'s morning in Tokyo &#128526;</item>
+        <item name="widgetPreviewContent">It's morning in Tokyo &#128526;</item>
         <item name="widgetPreviewTime">12:00</item>
         <item name="widgetPreviewDot">2</item>
         <item name="widgetPreviewImage">@drawable/widget_avatar_7</item>
@@ -201,53 +190,7 @@
     <style name="Theme.TMessages.AppWidget.Preview4">
         <item name="widgetPreviewTitle">Doge</item>
         <item name="widgetPreviewDot">0</item>
-        <item name="widgetPreviewImage">@drawable/widget_avatar_1</item>
-    </style>
-
-    <style name="Theme.TMessages.AppWidget.Preview5">
-        <item name="widgetPreviewTitle">Donald</item>
-        <item name="widgetPreviewDot">2</item>
-        <item name="widgetPreviewImage">@drawable/widget_avatar_4</item>
-    </style>
-
-    <style name="Theme.TMessages.AppWidget.Preview6">
-        <item name="widgetPreviewTitle">Kate</item>
-        <item name="widgetPreviewDot">2</item>
-        <item name="widgetPreviewImage">@drawable/widget_avatar_2</item>
-    </style>
-
-    <style name="Theme.TMessages.AppWidget.Preview7">
-        <item name="widgetPreviewTitle">Nick</item>
-        <item name="widgetPreviewDot">2</item>
-        <item name="widgetPreviewImage">@drawable/widget_avatar_3</item>
-    </style>
-
-    <!-- APP WIDGET STYLES-->
-
-    <style name="Base.TMessages.AppWidget.Background" parent="android:Widget">
-        <item name="android:id">@android:id/background</item>
-        <item name="android:padding">2dp</item>
-    </style>
-
-    <style name="TMessages.AppWidget.Background" parent="Base.TMessages.AppWidget.Background">
-        <item name="android:background">@drawable/widget_bg</item>
-    </style>
-
-    <style name="Base.TMessages.AppWidget.Badge" parent="android:Widget">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">23dp</item>
-        <item name="android:paddingLeft">7dp</item>
-        <item name="android:paddingRight">7dp</item>
-        <item name="android:paddingBottom">1dp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:gravity">center</item>
-        <item name="android:minWidth">23dp</item>
-        <item name="android:textSize">13dp</item>
-        <item name="android:background">@drawable/widget_badge_background</item>
-    </style>
-
-    <style name="TMessages.AppWidget.Badge" parent="Base.TMessages.AppWidget.Badge">
-        <item name="android:textColor">@color/widget_badge</item>
+        <item name="widgetPreviewImage">@drawable/widget_avatar_8</item>
     </style>
 
 </resources>
