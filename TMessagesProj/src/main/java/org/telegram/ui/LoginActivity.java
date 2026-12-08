@@ -2073,7 +2073,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             eloraEmblem.setImageDrawable(new ELORALionSunDrawable(context));
             eloraEmblem.setScaleType(ImageView.ScaleType.FIT_CENTER);
             eloraEmblem.setContentDescription("ELORA");
-            addView(eloraEmblem, LayoutHelper.createLinear(68, 68, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 4));
+            addView(eloraEmblem, LayoutHelper.createLinear(64, 90, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 4));
 
             TextView eloraWordmark = new TextView(context);
             eloraWordmark.setText("ELORA");
