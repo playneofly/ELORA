@@ -43,6 +43,11 @@ for path in (color_art, mono_art):
         require(image.format == "PNG", f"{path.name} is not a PNG")
         require(image.size == (512, 512), f"{path.name} must be 512x512")
         require("A" in image.getbands(), f"{path.name} must retain transparency")
+        alpha_bounds = image.getchannel("A").getbbox()
+        require(alpha_bounds is not None, f"{path.name} must contain visible artwork")
+        left, top, right, bottom = alpha_bounds
+        require(left >= 87 and top >= 87 and right <= 425 and bottom <= 425,
+                f"{path.name} artwork must stay inside the adaptive icon safe zone")
 with Image.open(color_art) as color_image, Image.open(mono_art) as mono_image:
     require(color_image.getchannel("A").tobytes() == mono_image.getchannel("A").tobytes(),
             "monochrome artwork must preserve the original logo alpha mask")
@@ -65,6 +70,12 @@ for density, size in {
         with Image.open(path) as image:
             require(image.size == (size, size),
                     f"{path.relative_to(ROOT)} has unexpected dimensions {image.size}")
+            alpha_bounds = image.getchannel("A").getbbox()
+            require(alpha_bounds is not None, f"{path.name} must contain visible artwork")
+            left, top, right, bottom = alpha_bounds
+            margin = max(1, round(size * 0.06))
+            require(left >= margin and top >= margin and right <= size - margin and bottom <= size - margin,
+                    f"{path.name} artwork must have a launcher-mask safety margin")
 
 # The user-provided flag emoji remains a separate image resource from the logo.
 flag = RES / "drawable-nodpi/elora_iran_flag_emoji.png"
