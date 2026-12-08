@@ -66,7 +66,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check cairosvg pillow
+          python -m pip install --disable-pip-version-check pillow
           python tools/generate_elora_brand_assets.py
           python tools/validate_elora_assets.py
 
