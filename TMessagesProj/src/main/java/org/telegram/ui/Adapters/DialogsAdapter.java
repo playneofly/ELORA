@@ -899,7 +899,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
         if (viewType == VIEW_TYPE_DIALOG && view instanceof DialogCell &&
                 dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT && folderId == 0 && communityId == 0) {
             view.setBackgroundResource(R.drawable.elora_chat_row);
-            view.setClipToOutline(true);
+            // The row background is decorative only; clipping the entire DialogCell
+            // forces an extra per-row GPU clip during fast list scrolling.
             layoutParams.setMargins(AndroidUtilities.dp(10), AndroidUtilities.dp(3), AndroidUtilities.dp(10), AndroidUtilities.dp(3));
         }
         view.setLayoutParams(layoutParams);
