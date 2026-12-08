@@ -263,6 +263,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
         leftButtonIsBack = true; // the view may be rebuilt (theme, language): checkUi_menuItems swaps it to QR again
         simpleActionBar.setTitle(getString(R.string.Settings));
+        // ELORA: use the same emerald navigation surface as the home and contacts screens.
+        simpleActionBar.setBackgroundResource(R.drawable.elora_action_bar_background);
         simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -281,7 +283,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 }
             }
         });
-        simpleActionBar.setBackground(null);
+        simpleActionBar.setBackgroundResource(R.drawable.elora_action_bar_background);
 
         final SimpleActionBarMenu menu = simpleActionBar.createMenu();
         searchItem = menu.addItem(0, R.drawable.outline_header_search, resourceProvider).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
