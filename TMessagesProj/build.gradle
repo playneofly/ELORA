@@ -285,3 +285,61 @@ task checkVisibility {
 }
 
 preBuild.dependsOn checkVisibility
+
+
+tasks.register("generateEloraLauncherIcons") {
+    def sourceImage = rootProject.file("IMG_20261208_235520_299.jpg")
+    def densitySizes = [ "mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192 ]
+    outputs.files(densitySizes.keySet().collectMany { density ->
+        def folder = file("src/main/res/mipmap-${density}")
+        [new File(folder, "ic_launcher.png"), new File(folder, "ic_launcher_round.png"),
+         new File(folder, "icon_foreground.png"), new File(folder, "icon_foreground_round.png")]
+    })
+    inputs.file(sourceImage)
+    doLast {
+        if (!sourceImage.exists()) throw new GradleException("ELORA icon source image is missing: " + sourceImage)
+        def source = javax.imageio.ImageIO.read(sourceImage)
+        if (source == null) throw new GradleException("Cannot read ELORA icon source image")
+        int minX = source.width, minY = source.height, maxX = -1, maxY = -1
+        for (int y = 0; y < source.height; y++) {
+            for (int x = 0; x < source.width; x++) {
+                int rgb = source.getRGB(x, y)
+                int red = (rgb >> 16) & 255, green = (rgb >> 8) & 255, blue = rgb & 255
+                // Trim the white photo canvas, retaining the complete icon and its soft shadow.
+                if (red < 246 || green < 246 || blue < 246) {
+                    minX = Math.min(minX, x); minY = Math.min(minY, y)
+                    maxX = Math.max(maxX, x); maxY = Math.max(maxY, y)
+                }
+            }
+        }
+        if (maxX <= minX || maxY <= minY) throw new GradleException("Could not detect ELORA icon bounds")
+        int margin = Math.max(4, Math.round(Math.min(maxX - minX, maxY - minY) * 0.018f))
+        minX = Math.max(0, minX - margin); minY = Math.max(0, minY - margin)
+        maxX = Math.min(source.width - 1, maxX + margin); maxY = Math.min(source.height - 1, maxY + margin)
+        int cropW = maxX - minX + 1, cropH = maxY - minY + 1
+        def background = new java.awt.Color(7, 22, 40, 255)
+        densitySizes.each { density, size ->
+            def dir = file("src/main/res/mipmap-${density}")
+            dir.mkdirs()
+            def foreground = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def fg = foreground.createGraphics()
+            fg.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            fg.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+            double scale = Math.min((size * 0.88d) / cropW, (size * 0.88d) / cropH)
+            int drawW = Math.max(1, (int)Math.round(cropW * scale))
+            int drawH = Math.max(1, (int)Math.round(cropH * scale))
+            int left = (size - drawW) / 2, top = (size - drawH) / 2
+            fg.drawImage(source, left, top, left + drawW, top + drawH, minX, minY, maxX + 1, maxY + 1, null)
+            fg.dispose()
+            javax.imageio.ImageIO.write(foreground, "png", new File(dir, "icon_foreground.png"))
+            javax.imageio.ImageIO.write(foreground, "png", new File(dir, "icon_foreground_round.png"))
+            def legacy = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def lg = legacy.createGraphics()
+            lg.setColor(background); lg.fillRect(0, 0, size, size)
+            lg.drawImage(foreground, 0, 0, null); lg.dispose()
+            javax.imageio.ImageIO.write(legacy, "png", new File(dir, "ic_launcher.png"))
+            javax.imageio.ImageIO.write(legacy, "png", new File(dir, "ic_launcher_round.png"))
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn("generateEloraLauncherIcons") }
