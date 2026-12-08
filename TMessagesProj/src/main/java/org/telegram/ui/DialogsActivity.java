@@ -3471,7 +3471,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 eloraHeaderEmblem.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 eloraHeaderEmblem.setContentDescription(getString(R.string.AppName));
                 eloraHeaderEmblem.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                actionBar.addView(eloraHeaderEmblem, LayoutHelper.createFrame(32, 32, Gravity.CENTER, 0, 0, 0, 0));
+                actionBar.addView(eloraHeaderEmblem, LayoutHelper.createFrame(32, 44, Gravity.CENTER, 0, 0, 0, 0));
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
