@@ -365,3 +365,12 @@ tasks.register("generateEloraLauncherIcons") {
     }
 }
 tasks.named("preBuild").configure { dependsOn("generateEloraLauncherIcons") }
+
+
+// The launcher icon task writes into both app modules. Make the standalone
+// resource validation wait for those generated files explicitly.
+rootProject.project(":TMessagesProj_AppStandalone").tasks.configureEach {
+    if (name == "generateAfatStandaloneResources") {
+        dependsOn(rootProject.project(":TMessagesProj").tasks.named("generateEloraLauncherIcons"))
+    }
+}
