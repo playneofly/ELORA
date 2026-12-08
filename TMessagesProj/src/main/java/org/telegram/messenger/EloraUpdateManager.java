@@ -28,7 +28,8 @@ import java.util.concurrent.Executors;
 public final class EloraUpdateManager {
     private static final String API = "https://elora-api.alirezacxs89.workers.dev/api/update?versionCode=";
     private static final String PREFS = "elora_update_state";
-    private static final String DISMISSED_CODE = "dismissed_version_code";
+    private static final String PENDING_URL = "pending_install_url";
+    private static volatile long dismissedThisSessionCode = -1;
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
     private static final Handler main = new Handler(Looper.getMainLooper());
 
@@ -70,7 +71,7 @@ public final class EloraUpdateManager {
                     }
                     if (!result.optBoolean("updateAvailable", false) || latest == null) return;
                     long nextCode = latest.optLong("version_code", 0);
-                    if (nextCode <= 0 || activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(DISMISSED_CODE, -1) == nextCode) return;
+                    if (nextCode <= 0 || dismissedThisSessionCode == nextCode) return;
                     showUpdate(activity, latest);
                 });
             } catch (Exception error) {
@@ -118,15 +119,26 @@ public final class EloraUpdateManager {
                     else Toast.makeText(activity, "لینک دانلود نسخه معتبر نیست.", Toast.LENGTH_LONG).show();
                 })
                 .setNegativeButton("بعداً یادآوری کن", (d, which) ->
-                        activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(DISMISSED_CODE, nextCode).apply())
+                        dismissedThisSessionCode = nextCode)
                 .setCancelable(true)
                 .create();
         dialog.show();
     }
 
+    public static void onActivityResumed(Activity activity) {
+        if (activity == null || activity.isFinishing() || Build.VERSION.SDK_INT < 26 || !activity.getPackageManager().canRequestPackageInstalls()) return;
+        android.content.SharedPreferences preferences = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String pendingUrl = preferences.getString(PENDING_URL, null);
+        if (pendingUrl != null && pendingUrl.startsWith("https://")) {
+            preferences.edit().remove(PENDING_URL).apply();
+            downloadAndInstall(activity, pendingUrl);
+        }
+    }
+
     private static void downloadAndInstall(Activity activity, String downloadUrl) {
         if (activity.isFinishing()) return;
         if (Build.VERSION.SDK_INT >= 26 && !activity.getPackageManager().canRequestPackageInstalls()) {
+            activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PENDING_URL, downloadUrl).apply();
             Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.getPackageName()));
             activity.startActivity(settings);
             Toast.makeText(activity, "اجازه نصب برنامه را فعال کنید و دوباره روی آپدیت بزنید.", Toast.LENGTH_LONG).show();
