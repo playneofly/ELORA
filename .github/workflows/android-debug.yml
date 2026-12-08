@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build-debug:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 120
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -53,13 +53,13 @@ jobs:
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
 
-      - name: Build universal debug APK (retry transient repository limits)
+      - name: Build arm64 debug APK (retry transient repository limits)
         shell: bash
         run: |
           set -uo pipefail
           chmod +x ./gradlew
           for attempt in 1 2 3 4; do
-            echo "Gradle build attempt $attempt/4"
+            echo "Gradle arm64 build attempt $attempt/4"
             if ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace; then
               APK_PATH="TMessagesProj_App/build/outputs/apk/afat/debug"
               find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print
@@ -72,7 +72,7 @@ jobs:
               sleep "$delay"
             fi
           done
-          echo "Gradle build failed after four attempts."
+          echo "Gradle arm64 build failed after four attempts."
           exit 1
 
       - name: Publish direct APK download
