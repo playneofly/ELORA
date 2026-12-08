@@ -336,6 +336,18 @@ public class LiteMode {
 
         int prevValue = value;
         value = preferences.getInt("lite_mode6", defaultValue);
+
+        // ELORA's first-run smoothness profile replaces live, scroll-linked blur
+        // with lightweight translucent color surfaces. Preserve the user's other
+        // animation and media preferences, and let them change settings afterward.
+        if (!preferences.getBoolean("elora_smooth_profile_applied", false)) {
+            value &= ~(FLAG_CHAT_BLUR | FLAG_LIQUID_GLASS);
+            preferences.edit()
+                    .putInt("lite_mode6", value)
+                    .putBoolean("elora_smooth_profile_applied", true)
+                    .apply();
+        }
+
         if (loaded) {
             onFlagsUpdate(prevValue, value);
         }
