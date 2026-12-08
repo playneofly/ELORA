@@ -3464,6 +3464,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 ssb.setSpan(new TypefaceSpan("sans-serif-light"), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 ssb.setSpan(new ScaleXSpan(1.04f), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 actionBar.setTitle(ssb, statusDrawable);
+                // ELORA home header: emerald glass-inspired gradient and centered Persian emblem.
+                actionBar.setBackgroundResource(R.drawable.elora_home_header);
+                ImageView eloraHeaderEmblem = new ImageView(context);
+                eloraHeaderEmblem.setImageResource(R.drawable.elora_lion_sun);
+                eloraHeaderEmblem.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                eloraHeaderEmblem.setContentDescription(getString(R.string.AppName));
+                eloraHeaderEmblem.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                actionBar.addView(eloraHeaderEmblem, LayoutHelper.createFrame(32, 32, Gravity.CENTER, 0, 0, 0, 0));
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
