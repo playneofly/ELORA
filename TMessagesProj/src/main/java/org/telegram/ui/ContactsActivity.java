@@ -413,6 +413,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         };
         listView.setSections();
         ThemeBind.backgroundColor(contentView, Theme.key_windowBackgroundGray, getResourceProvider());
+        // Keep the contacts page visually aligned with ELORA's home and settings surfaces.
+        contentView.setBackgroundResource(R.drawable.elora_screen_background);
 
         FlickerLoadingView flickerLoadingView = new FlickerLoadingView(context);
         flickerLoadingView.setViewType(FlickerLoadingView.PROFILE_SEARCH_CELL);
