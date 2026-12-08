@@ -12,8 +12,9 @@ RES = ROOT / "TMessagesProj/src/main/res"
 if not SVG.is_file():
     raise SystemExit(f"Missing source artwork: {SVG}")
 
-# The supplied SVG viewBox is 280x250; keep that ratio in every generated asset.
-art_bytes = cairosvg.svg2png(url=str(SVG), output_width=448, output_height=400)
+# The expanded source viewBox includes the complete emblem, including the formerly clipped upper artwork.
+# Keep its 280:350 ratio in every generated asset.
+art_bytes = cairosvg.svg2png(url=str(SVG), output_width=320, output_height=400)
 art = Image.open(BytesIO(art_bytes)).convert("RGBA")
 foreground = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
 foreground.alpha_composite(art, ((512 - art.width) // 2, (512 - art.height) // 2))
