@@ -10,4 +10,4 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "elora-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "88698dec-e8ed-406a-8301-12e26591df62"
