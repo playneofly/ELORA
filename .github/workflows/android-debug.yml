@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build-debug:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 240
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -30,6 +30,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
       - name: Install Android SDK packages
         shell: bash
@@ -48,15 +53,27 @@ jobs:
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
 
-      - name: Build universal debug APK
+      - name: Build universal debug APK (retry transient repository limits)
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           chmod +x ./gradlew
-          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace
-          APK_PATH="TMessagesProj_App/build/outputs/apk/afat/debug"
-          find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print
-          test -n "$(find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          for attempt in 1 2 3 4; do
+            echo "Gradle build attempt $attempt/4"
+            if ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace; then
+              APK_PATH="TMessagesProj_App/build/outputs/apk/afat/debug"
+              find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print
+              test -n "$(find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((attempt * 60))
+              echo "Build failed; waiting ${delay}s before retrying."
+              sleep "$delay"
+            fi
+          done
+          echo "Gradle build failed after four attempts."
+          exit 1
 
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
