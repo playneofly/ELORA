@@ -2149,6 +2149,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
             countryOutlineView = new OutlineTextContainerView(context);
             countryOutlineView.setBackground(createEloraLoginFieldBackground());
+            countryOutlineView.setEloraPalette(0xFFAABBB0, 0x557A9B87, 0xFF35B8A4);
             countryOutlineView.setText(getString(R.string.Country));
             countryOutlineView.addView(countryButtonLinearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP, 0, 0, 0, 0));
             countryOutlineView.setForceUseCenter(true);
@@ -2172,6 +2173,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
             phoneOutlineView = new OutlineTextContainerView(context);
             phoneOutlineView.setBackground(createEloraLoginFieldBackground());
+            phoneOutlineView.setEloraPalette(0xFFAABBB0, 0x557A9B87, 0xFF35B8A4);
             phoneOutlineView.addView(linearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 16, 8, 16, 8));
             phoneOutlineView.setText(getString(R.string.PhoneNumber));
             addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));
