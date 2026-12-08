@@ -14131,6 +14131,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return;
         }
 
+        // With ELORA's default smoothness profile, the translucent surfaces are static.
+        // Skip RenderNode/noise-suppression captures entirely until the user enables blur.
+        if (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR)
+                && !LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS)) {
+            return;
+        }
+
         if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
             final int additionalList = dp(48);
             final int mainTabBottom = fragmentView.getMeasuredHeight() - navigationBarHeight - dp(DialogsActivity.MAIN_TABS_MARGIN);
