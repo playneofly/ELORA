@@ -1,6 +1,18 @@
 name: ELORA Android QA (no APK)
 
 on:
+  push:
+    branches:
+      - "elora/brand-identity"
+    paths:
+      - "TMessagesProj/**"
+      - "TMessagesProj_App/**"
+      - "TMessagesProj_Modules/**"
+      - "tools/**"
+      - ".github/workflows/android-qa.yml"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
   pull_request:
     branches:
       - master
