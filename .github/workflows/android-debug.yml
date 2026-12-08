@@ -1,21 +1,24 @@
-name: Android debug APK
+name: Build and publish ELORA APK
 
 on:
-  pull_request:
-    branches: [master]
+  push:
+    branches: [elora/brand-identity]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: elora-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-debug:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout ELORA and submodules
         uses: actions/checkout@v4
@@ -23,18 +26,22 @@ jobs:
           submodules: recursive
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android build packages
+      - name: Install Android SDK packages
+        shell: bash
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager \
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android sdkmanager was not found in $ANDROID_HOME"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0" \
@@ -42,14 +49,20 @@ jobs:
             "cmake;3.22.1"
 
       - name: Build universal debug APK
+        shell: bash
         run: |
+          set -euo pipefail
           chmod +x ./gradlew
           ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace
+          APK_PATH="TMessagesProj_App/build/outputs/apk/afat/debug"
+          find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print
+          test -n "$(find "$APK_PATH" -maxdepth 1 -type f -name '*.apk' -print -quit)"
 
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
         with:
-          name: ELORA-android-debug
-          path: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: elora-debug-${{ github.run_number }}-${{ github.sha }}
+          name: ELORA Debug APK #${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
