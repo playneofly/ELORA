@@ -895,7 +895,14 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                 break;
             }
         }
-        view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, viewType == VIEW_TYPE_EMPTY || viewType == VIEW_TYPE_ARCHIVE_FULLSCREEN ? RecyclerView.LayoutParams.MATCH_PARENT : RecyclerView.LayoutParams.WRAP_CONTENT));
+        RecyclerView.LayoutParams layoutParams = new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, viewType == VIEW_TYPE_EMPTY || viewType == VIEW_TYPE_ARCHIVE_FULLSCREEN ? RecyclerView.LayoutParams.MATCH_PARENT : RecyclerView.LayoutParams.WRAP_CONTENT);
+        if (viewType == VIEW_TYPE_DIALOG && view instanceof DialogCell &&
+                dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT && folderId == 0 && communityId == 0) {
+            view.setBackgroundResource(R.drawable.elora_chat_row);
+            view.setClipToOutline(true);
+            layoutParams.setMargins(AndroidUtilities.dp(10), AndroidUtilities.dp(3), AndroidUtilities.dp(10), AndroidUtilities.dp(3));
+        }
+        view.setLayoutParams(layoutParams);
         return new RecyclerListView.Holder(view);
     }
 
