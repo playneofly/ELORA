@@ -45,6 +45,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Build;
@@ -630,6 +631,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
             }
         };
+        sizeNotifierFrameLayout.setBackgroundColor(0xFF081A14);
         sizeNotifierFrameLayout.setDelegate((keyboardHeight, isWidthGreater) -> {
             if (keyboardHeight > AndroidUtilities.dp(20) && isCustomKeyboardVisible()) {
                 AndroidUtilities.hideKeyboard(fragmentView);
@@ -2053,16 +2055,39 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 .show();
         }
 
+        private GradientDrawable createEloraLoginFieldBackground() {
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(0x1AFFFFFF);
+            background.setCornerRadius(dp(16));
+            background.setStroke(dp(1), 0x35FFFFFF);
+            return background;
+        }
+
         public PhoneView(Context context) {
             super(context);
 
             setOrientation(VERTICAL);
             setGravity(Gravity.CENTER);
 
+            ImageView eloraEmblem = new ImageView(context);
+            eloraEmblem.setImageResource(R.drawable.elora_lion_sun);
+            eloraEmblem.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            eloraEmblem.setContentDescription("ELORA");
+            addView(eloraEmblem, LayoutHelper.createLinear(68, 68, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 4));
+
+            TextView eloraWordmark = new TextView(context);
+            eloraWordmark.setText("ELORA");
+            eloraWordmark.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 25);
+            eloraWordmark.setTypeface(AndroidUtilities.bold());
+            eloraWordmark.setTextColor(0xFFE4D2A0);
+            eloraWordmark.setGravity(Gravity.CENTER);
+            eloraWordmark.setLetterSpacing(0.12f);
+            addView(eloraWordmark, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 18));
+
             titleView = new TextView(context);
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
             titleView.setTypeface(AndroidUtilities.bold());
-            titleView.setText(getString(activityMode == MODE_CHANGE_PHONE_NUMBER ? R.string.ChangePhoneNewNumber : R.string.YourNumber));
+            titleView.setText(activityMode == MODE_CHANGE_PHONE_NUMBER ? getString(R.string.ChangePhoneNewNumber) : (LocaleController.isRTL ? "ورود به ELORA" : "Sign in to ELORA"));
             titleView.setGravity(Gravity.CENTER);
             titleView.setLineSpacing(dp(2), 1.0f);
             addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 0, 32, 0));
@@ -2089,7 +2114,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             });
 
             subtitleView = new LinkSpanDrawable.LinksTextView(context);
-            subtitleView.setText(getString(activityMode == MODE_CHANGE_PHONE_NUMBER ? R.string.ChangePhoneHelp : R.string.StartText));
+            subtitleView.setText(activityMode == MODE_CHANGE_PHONE_NUMBER ? getString(R.string.ChangePhoneHelp) : (LocaleController.isRTL ? "برای ادامه، شماره تلفن خود را وارد کنید" : "Enter your phone number to continue"));
             subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
             subtitleView.setGravity(Gravity.CENTER);
             subtitleView.setLineSpacing(dp(2), 1.0f);
@@ -2123,6 +2148,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             countryButtonLinearLayout.addView(chevronRight, LayoutHelper.createLinearRelatively(24, 24, 0, 0, 0, 14, 0));
 
             countryOutlineView = new OutlineTextContainerView(context);
+            countryOutlineView.setBackground(createEloraLoginFieldBackground());
             countryOutlineView.setText(getString(R.string.Country));
             countryOutlineView.addView(countryButtonLinearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP, 0, 0, 0, 0));
             countryOutlineView.setForceUseCenter(true);
@@ -2145,6 +2171,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             linearLayout.setOrientation(HORIZONTAL);
 
             phoneOutlineView = new OutlineTextContainerView(context);
+            phoneOutlineView.setBackground(createEloraLoginFieldBackground());
             phoneOutlineView.addView(linearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 16, 8, 16, 8));
             phoneOutlineView.setText(getString(R.string.PhoneNumber));
             addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));
@@ -2711,28 +2738,28 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
         @Override
         public void updateColors() {
-            titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
-            subtitleView.setLinkTextColor(Theme.getColor(Theme.key_chat_messageLinkIn));
+            titleView.setTextColor(0xFFF1F2E9);
+            subtitleView.setTextColor(0xFFAABBB0);
+            subtitleView.setLinkTextColor(0xFF35B8A4);
             for (int i = 0; i < countryButton.getChildCount(); i++) {
                 TextView textView = (TextView) countryButton.getChildAt(i);
-                textView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-                textView.setHintTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteHintText));
+                textView.setTextColor(0xFFF1F2E9);
+                textView.setHintTextColor(0xFFAABBB0);
             }
 
-            chevronRightFilterColor = applyColorFilter(chevronRight, Theme.getColor(Theme.key_windowBackgroundWhiteHintText), chevronRightFilterColor, PorterDuff.Mode.SRC_ATOP);
+            chevronRightFilterColor = applyColorFilter(chevronRight, 0xFF35B8A4, chevronRightFilterColor, PorterDuff.Mode.SRC_ATOP);
             chevronRightSelectorColor = applySelectorBackground(chevronRight, getThemedColor(Theme.key_listSelector), chevronRightSelectorColor, 1);
 
-            plusTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            plusTextView.setTextColor(0xFFF1F2E9);
 
-            codeField.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            codeField.setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated));
+            codeField.setTextColor(0xFFF1F2E9);
+            codeField.setCursorColor(0xFF35B8A4);
 
-            codeDividerView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhiteInputField));
+            codeDividerView.setBackgroundColor(0x557A9B87);
 
-            phoneField.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            phoneField.setHintTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteHintText));
-            phoneField.setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated));
+            phoneField.setTextColor(0xFFF1F2E9);
+            phoneField.setHintTextColor(0xFFAABBB0);
+            phoneField.setCursorColor(0xFF35B8A4);
 
             if (syncContactsBox != null) {
                 syncContactsBox.setSquareCheckBoxColor(Theme.key_checkboxSquareUnchecked, Theme.key_checkboxSquareBackground, Theme.key_checkboxSquareCheck);
