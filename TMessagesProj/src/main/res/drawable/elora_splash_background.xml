@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/elora_emerald_950" />
+    <item
+        android:drawable="@drawable/elora_persian_pattern"
+        android:gravity="center"
+        android:width="280dp"
+        android:height="280dp" />
+    <item
+        android:drawable="@drawable/elora_lion_sun"
+        android:gravity="center"
+        android:width="144dp"
+        android:height="144dp" />
+</layer-list>
