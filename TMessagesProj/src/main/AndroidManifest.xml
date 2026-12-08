@@ -93,6 +93,7 @@
     </queries>
 
     <application
+        <receiver android:name="org.telegram.messenger.EloraInstallReceiver" android:exported="false" />
         android:name="org.telegram.messenger.ApplicationLoader"
         android:allowBackup="true"
         android:restoreAnyVersion="true"
