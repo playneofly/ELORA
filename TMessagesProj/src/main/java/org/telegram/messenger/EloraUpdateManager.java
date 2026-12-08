@@ -87,19 +87,19 @@ public final class EloraUpdateManager {
         final String downloadUrl = latest == null ? "" : latest.optString("download_url", "");
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle("نسخه منسوخ شده")
-                .setMessage("ورژن فعلی برنامه منسوخ شده است لطفا برنامه رو آپدیت کنید.\n\n" + reason)
-                .setPositiveButton("دانلود آپدیت", (d, which) -> {
-                    if (downloadUrl.startsWith("https://")) {
-                        downloadAndInstall(activity, downloadUrl);
-                    } else {
-                        Toast.makeText(activity, "نسخه جدید هنوز در پنل منتشر نشده است.", Toast.LENGTH_LONG).show();
-                        showBlocked(activity, reason, latest);
-                    }
-                })
+                .setMessage("ورژن فعلی برنامه منسوخ شده است لطفا برنامه رو آپدیت کنید.\\n\\n" + reason)
+                .setPositiveButton("دانلود آپدیت", null)
                 .setCancelable(false)
                 .create();
         dialog.setCanceledOnTouchOutside(false);
         dialog.setOnKeyListener((d, keyCode, event) -> keyCode == android.view.KeyEvent.KEYCODE_BACK);
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            if (downloadUrl.startsWith("https://")) {
+                downloadAndInstall(activity, downloadUrl);
+            } else {
+                Toast.makeText(activity, "نسخه جدید هنوز در پنل منتشر نشده است.", Toast.LENGTH_LONG).show();
+            }
+        }));
         dialog.show();
     }
 
