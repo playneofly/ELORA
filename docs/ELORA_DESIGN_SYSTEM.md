@@ -25,20 +25,31 @@ ELORA uses a Persian-inspired visual identity with a balanced glass treatment:
 
 ## Surface treatment
 
-- Use elora_glass_surface as a reusable tinted glass panel background.
-- Use elora_persian_pattern only as a subtle decorative layer, never behind dense text.
+- Use `elora_glass_surface` as a reusable tinted glass panel background.
+- Use `elora_persian_pattern` only as a subtle decorative layer, never behind dense text.
 - The glass drawable provides tint, gradient, rounded corners and a fine stroke. It does not claim to implement real-time background blur.
 - Keep contrast and text legibility ahead of decorative effects. Avoid stacking multiple translucent layers.
 
 ## Dimensions
 
-Shared dimensions are defined in res/values/elora_design_tokens.xml. Use shared tokens rather than adding near-duplicate values in individual screens.
+Shared dimensions are defined in `res/values/elora_design_tokens.xml`. Use shared tokens rather than adding near-duplicate values in individual screens.
 
-## Logo assets
+## Brand assets
 
-- elora_lion_sun.xml: gold-and-emerald launcher emblem.
-- elora_lion_sun_monochrome.xml: single-color version for Android themed icons.
-- elora_mark.xml: retained as the compact ELORA lettermark for contexts where the full emblem is too detailed.
+- `elora_lion_sun.xml`: gold-and-emerald emblem used by adaptive launcher icons and Android 12+ splash.
+- `elora_lion_sun_monochrome.xml`: single-color version for themed Android icons.
+- `elora_wordmark.xml`: geometric ELORA wordmark used as the Android splash branding image.
+- `elora_brand_lockup.xml`: combined emblem and wordmark composition.
+- `elora_splash_background.xml`: legacy Android startup background with emerald field, subtle Persian geometry and centered emblem.
+- `elora_launcher_{vintage,aqua,premium,turbo,nox}.xml`: branded alternatives for the existing launcher icon selector.
+- `elora_mark.xml`: compact ELORA lettermark retained for contexts where the full emblem is too detailed.
+
+## Launcher and startup
+
+- The application icon and round icon use the ELORA adaptive launcher resources.
+- Existing alternate launcher aliases remain available, but now use ELORA-branded variants.
+- Android 12+ uses the ELORA emblem, emerald splash background and wordmark branding image.
+- Earlier Android versions use the static emerald splash drawable.
 
 ## Layout and localization
 
@@ -56,4 +67,4 @@ Shared dimensions are defined in res/values/elora_design_tokens.xml. Use shared 
 
 ## Implementation boundary
 
-This phase establishes assets and tokens. It does not yet apply a complete glass redesign to chat lists, conversation screens or settings. Those are later implementation phases.
+Phase 1 establishes the design tokens and reusable surfaces. Phase 2 adds the brand emblem, wordmark, launcher variants and splash identity. Neither phase applies the full glass redesign to chat lists, conversation screens or settings; those are later UI implementation phases. Android compilation and physical-device rendering are still required before release.
