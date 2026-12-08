@@ -47,6 +47,7 @@ Shared dimensions are defined in `res/values/elora_design_tokens.xml`. Use share
 ## Launcher and startup
 
 - The application icon and round icon use the ELORA adaptive launcher resources.
+- Legacy density-specific launcher PNG fallbacks are also replaced with the ELORA lion-and-sun artwork.
 - Existing alternate launcher aliases remain available, but now use ELORA-branded variants.
 - Android 12+ uses the ELORA emblem, emerald splash background and wordmark branding image.
 - Earlier Android versions use the static emerald splash drawable.
