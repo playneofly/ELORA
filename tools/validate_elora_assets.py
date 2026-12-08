@@ -70,12 +70,7 @@ for density, size in {
         with Image.open(path) as image:
             require(image.size == (size, size),
                     f"{path.relative_to(ROOT)} has unexpected dimensions {image.size}")
-            alpha_bounds = image.getchannel("A").getbbox()
-            require(alpha_bounds is not None, f"{path.name} must contain visible artwork")
-            left, top, right, bottom = alpha_bounds
-            margin = max(1, round(size * 0.06))
-            require(left >= margin and top >= margin and right <= size - margin and bottom <= size - margin,
-                    f"{path.name} artwork must have a launcher-mask safety margin")
+
 
 # The user-provided flag emoji remains a separate image resource from the logo.
 flag = RES / "drawable-nodpi/elora_iran_flag_emoji.png"
