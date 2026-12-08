@@ -56,3 +56,7 @@ The update endpoint checks an exact blocked versionCode first. If not blocked, i
 ## Android integration note
 
 The Worker and admin panel do not automatically add update downloading and installation to Android. The Android client still needs to call /api/update on launch, prioritize blocked=true, show the forced/optional update UI, download the APK to app-private cache, launch Android's package installer, and delete the temporary APK only after PackageInstaller confirms successful installation. Android still requires the user's installation confirmation.
+
+## Deployment refresh
+
+A repository update under this directory is intended to trigger the connected Cloudflare Worker deployment. After each deployment, verify GET /api/health and GET /api/update?versionCode=7407 before connecting the Android client.
