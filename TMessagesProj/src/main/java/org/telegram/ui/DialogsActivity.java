@@ -3467,7 +3467,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 // ELORA home header: emerald glass-inspired gradient and centered Persian emblem.
                 actionBar.setBackgroundResource(R.drawable.elora_home_header);
                 ImageView eloraHeaderEmblem = new ImageView(context);
-                eloraHeaderEmblem.setImageResource(R.drawable.elora_lion_sun);
+                eloraHeaderEmblem.setImageDrawable(new ELORALionSunDrawable(context));
                 eloraHeaderEmblem.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 eloraHeaderEmblem.setContentDescription(getString(R.string.AppName));
                 eloraHeaderEmblem.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

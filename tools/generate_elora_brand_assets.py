@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Generate Android launcher/splash PNGs from ELORA's original Lion and Sun SVG."""
+from io import BytesIO
+from pathlib import Path
+
+import cairosvg
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+SVG = ROOT / "TMessagesProj/src/main/assets/lion-and-sun.svg"
+RES = ROOT / "TMessagesProj/src/main/res"
+if not SVG.is_file():
+    raise SystemExit(f"Missing source artwork: {SVG}")
+
+# Keep the original aspect ratio and transparent padding for adaptive icons.
+art_bytes = cairosvg.svg2png(url=str(SVG), output_width=448, output_height=400)
+art = Image.open(BytesIO(art_bytes)).convert("RGBA")
+foreground = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+foreground.alpha_composite(art, ((512 - art.width) // 2, (512 - art.height) // 2))
+foreground_path = RES / "drawable-nodpi/elora_lion_sun_uploaded.png"
+foreground_path.parent.mkdir(parents=True, exist_ok=True)
+foreground.save(foreground_path, optimize=True)
+
+# Legacy launcher icons get a restrained emerald squircle behind the same artwork.
+for density, size in {
+    "mipmap-mdpi": 48,
+    "mipmap-hdpi": 72,
+    "mipmap-xhdpi": 96,
+    "mipmap-xxhdpi": 144,
+    "mipmap-xxxhdpi": 192,
+}.items():
+    icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(icon)
+    inset = max(1, round(size * 0.035))
+    radius = round(size * 0.23)
+    draw.rounded_rectangle(
+        (inset, inset, size - inset - 1, size - inset - 1),
+        radius=radius,
+        fill="#081A14",
+    )
+    mark = foreground.resize((size, size), Image.Resampling.LANCZOS)
+    icon.alpha_composite(mark)
+    folder = RES / density
+    folder.mkdir(parents=True, exist_ok=True)
+    icon.save(folder / "ic_launcher.png", optimize=True)
+    icon.save(folder / "ic_launcher_round.png", optimize=True)
+
+print(f"Generated {foreground_path} and density-specific launcher icons.")

@@ -1,8 +1,7 @@
 name: Build and publish ELORA APK
 
 on:
-  push:
-    branches: [elora/brand-identity]
+  # APK builds are manual; source commits must not publish a test APK automatically.
   workflow_dispatch:
 
 permissions:
@@ -52,6 +51,13 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
+
+      - name: Generate launcher and splash artwork from the supplied Lion and Sun SVG
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check cairosvg pillow
+          python tools/generate_elora_brand_assets.py
 
       - name: Build arm64 debug APK (retry transient repository limits)
         shell: bash
