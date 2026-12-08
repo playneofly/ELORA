@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Android launcher/splash PNGs from ELORA's original Lion and Sun SVG."""
+"""Generate ELORA launcher artwork from the original Lion and Sun SVG."""
 from io import BytesIO
 from pathlib import Path
 
@@ -12,16 +12,23 @@ RES = ROOT / "TMessagesProj/src/main/res"
 if not SVG.is_file():
     raise SystemExit(f"Missing source artwork: {SVG}")
 
-# Keep the original aspect ratio and transparent padding for adaptive icons.
+# The supplied SVG viewBox is 280x250; keep that ratio in every generated asset.
 art_bytes = cairosvg.svg2png(url=str(SVG), output_width=448, output_height=400)
 art = Image.open(BytesIO(art_bytes)).convert("RGBA")
 foreground = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
 foreground.alpha_composite(art, ((512 - art.width) // 2, (512 - art.height) // 2))
+
 foreground_path = RES / "drawable-nodpi/elora_lion_sun_uploaded.png"
 foreground_path.parent.mkdir(parents=True, exist_ok=True)
 foreground.save(foreground_path, optimize=True)
 
-# Legacy launcher icons get a restrained emerald squircle behind the same artwork.
+# Android themed icons need a single-color alpha mask, not the full-color logo.
+monochrome = Image.new("RGBA", foreground.size, (255, 255, 255, 0))
+monochrome.putalpha(foreground.getchannel("A"))
+monochrome_path = RES / "drawable-nodpi/elora_lion_sun_monochrome_uploaded.png"
+monochrome.save(monochrome_path, optimize=True)
+
+# Legacy launcher icons get a restrained emerald rounded-square background.
 for density, size in {
     "mipmap-mdpi": 48,
     "mipmap-hdpi": 72,
@@ -45,4 +52,4 @@ for density, size in {
     icon.save(folder / "ic_launcher.png", optimize=True)
     icon.save(folder / "ic_launcher_round.png", optimize=True)
 
-print(f"Generated {foreground_path} and density-specific launcher icons.")
+print("Generated ELORA color, monochrome, and density-specific launcher artwork.")
