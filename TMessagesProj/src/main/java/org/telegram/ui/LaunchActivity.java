@@ -7236,6 +7236,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        org.telegram.messenger.EloraUpdateManager.onActivityResumed(this);
         if (!eloraUpdateCheckStarted) {
             eloraUpdateCheckStarted = true;
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> org.telegram.messenger.EloraUpdateManager.check(this), 900);
