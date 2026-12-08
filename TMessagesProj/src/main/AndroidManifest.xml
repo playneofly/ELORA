@@ -93,7 +93,6 @@
     </queries>
 
     <application
-        <receiver android:name="org.telegram.messenger.EloraInstallReceiver" android:exported="false" />
         android:name="org.telegram.messenger.ApplicationLoader"
         android:allowBackup="true"
         android:restoreAnyVersion="true"
@@ -111,6 +110,7 @@
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true"
     >
+        <receiver android:name="org.telegram.messenger.EloraInstallReceiver" android:exported="false" />
 
         <!-- media3-session (1.11+) adds it so that Bluetooth on API 36/37 lists a
              MediaLibraryService app as a media player. Telegram has no MediaLibraryService. -->
