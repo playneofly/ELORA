@@ -210,6 +210,62 @@ async function handleApi(request, env) {
       return json({ ok: true, message: "نسخه با موفقیت منتشر شد." }, 201);
     }
 
+    const releaseMatch = path.match(/^\/api\/admin\/releases\/([0-9]+)$/);
+    if (releaseMatch && method === "PUT") {
+      const id = Number(releaseMatch[1]);
+      const body = await readJson(request);
+      if (!body) return json({ error: "اطلاعات ارسالی معتبر نیست." }, 400);
+      const versionName = String(body.version_name || "").trim();
+      const versionCode = Number(body.version_code);
+      const title = String(body.title || "").trim();
+      const changelog = String(body.changelog || "").trim();
+      const downloadUrl = String(body.download_url || "").trim();
+      const forceUpdate = body.force_update === true ? 1 : 0;
+      if (!versionName || versionName.length > 40) return json({ error: "شماره نسخه نمایشی را بررسی کنید." }, 400);
+      if (!Number.isSafeInteger(versionCode) || versionCode <= 0) return json({ error: "versionCode باید عدد صحیح مثبت باشد." }, 400);
+      if (!title || title.length > 120) return json({ error: "عنوان آپدیت الزامی است." }, 400);
+      if (!changelog || changelog.length > 8000) return json({ error: "توضیحات آپدیت الزامی است." }, 400);
+      try {
+        const parsed = new URL(downloadUrl);
+        if (parsed.protocol !== "https:" || parsed.hostname !== "github.com" || !parsed.pathname.includes("/releases/download/")) {
+          return json({ error: "لینک باید لینک مستقیم فایل در GitHub Releases باشد." }, 400);
+        }
+      } catch (_) { return json({ error: "لینک دانلود معتبر نیست." }, 400); }
+      const existing = await env.DB.prepare("SELECT id, is_published FROM releases WHERE id = ?").bind(id).first();
+      if (!existing) return json({ error: "نسخه موردنظر پیدا نشد." }, 404);
+      const duplicate = await env.DB.prepare("SELECT id FROM releases WHERE version_code = ? AND id != ?").bind(versionCode, id).first();
+      if (duplicate) return json({ error: "این versionCode برای انتشار دیگری ثبت شده است." }, 409);
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "UPDATE releases SET version_name = ?, version_code = ?, title = ?, changelog = ?, download_url = ?, force_update = ? WHERE id = ?"
+      ).bind(versionName, versionCode, title, changelog, downloadUrl, forceUpdate, id).run();
+      if (existing.is_published === 1) {
+        await env.DB.batch([
+          env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('latest_version_code', ?, ?)").bind(String(versionCode), now),
+          env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('latest_version_name', ?, ?)").bind(versionName, now)
+        ]);
+      }
+      await env.DB.prepare("INSERT INTO admin_logs (action, details) VALUES ('edit_release', ?)").bind("Edited release " + versionName + " (" + versionCode + ")").run();
+      return json({ ok: true, message: "اطلاعات نسخه ویرایش شد." });
+    }
+    if (releaseMatch && method === "DELETE") {
+      const id = Number(releaseMatch[1]);
+      const existing = await env.DB.prepare("SELECT id, version_name, version_code, is_published FROM releases WHERE id = ?").bind(id).first();
+      if (!existing) return json({ error: "نسخه موردنظر پیدا نشد." }, 404);
+      await env.DB.prepare("DELETE FROM releases WHERE id = ?").bind(id).run();
+      if (existing.is_published === 1) {
+        const next = await env.DB.prepare("SELECT id, version_name, version_code FROM releases ORDER BY version_code DESC LIMIT 1").first();
+        await env.DB.batch([
+          env.DB.prepare("UPDATE releases SET is_published = 0"),
+          ...(next ? [env.DB.prepare("UPDATE releases SET is_published = 1, published_at = ? WHERE id = ?").bind(new Date().toISOString(), next.id)] : []),
+          env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('latest_version_code', ?, ?)").bind(next ? String(next.version_code) : "0", new Date().toISOString()),
+          env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('latest_version_name', ?, ?)").bind(next ? next.version_name : "0.0.0", new Date().toISOString())
+        ]);
+      }
+      await env.DB.prepare("INSERT INTO admin_logs (action, details) VALUES ('delete_release', ?)").bind("Deleted release " + existing.version_name + " (" + existing.version_code + ")").run();
+      return json({ ok: true, message: "نسخه از تاریخچه حذف شد." });
+    }
+
     if (path === "/api/admin/blocked" && method === "GET") {
       const result = await env.DB.prepare(
         "SELECT version_code, version_name, reason, created_at FROM blocked_versions ORDER BY version_code DESC"
