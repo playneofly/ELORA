@@ -32,6 +32,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Configure Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - name: Install Android build components
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -41,7 +46,7 @@ jobs:
       - name: Build ELORA universal APK
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace :TMessagesProj_AppStandalone:assembleAfatStandalone
+          ./gradlew --no-daemon --build-cache --parallel --stacktrace :TMessagesProj_AppStandalone:assembleAfatStandalone
 
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
