@@ -18,8 +18,8 @@
       <h1>ورود به پنل مدیریت</h1>
       <p class="muted">برای مدیریت انتشار و وضعیت نسخه‌های ELORA وارد شوید.</p>
       <form id="login-form">
-        <label for="username">نام کاربری تلگرام مدیر</label>
-        <input id="username" type="text" autocomplete="username" required maxlength="64" placeholder="@alrznsb یا @ALRZNSB3" dir="ltr">
+        <label for="username">شناسه مدیر</label>
+        <input id="username" type="text" autocomplete="username" required maxlength="64" placeholder="شناسه ورود" dir="ltr">
         <label for="password">رمز عبور مدیر</label>
         <input id="password" type="password" autocomplete="current-password" required maxlength="512" placeholder="رمز عبور">
         <button class="primary full" type="submit">ورود به پنل</button>
@@ -39,7 +39,7 @@
           <div class="wide"><label for="release-title">عنوان آپدیت</label><input id="release-title" required maxlength="120" placeholder="مثلاً ELORA 1.5.8 منتشر شد"></div>
           <div class="wide"><label for="changelog">تغییرات این نسخه</label><textarea id="changelog" rows="5" required maxlength="8000" placeholder="قابلیت‌های جدید، بهبودها و رفع اشکال‌ها را بنویسید..."></textarea></div>
           <div class="wide"><label for="download-url">لینک مستقیم APK از GitHub Releases</label><input id="download-url" type="url" required dir="ltr" placeholder="https://github.com/.../releases/download/.../ELORA.apk"></div>
-          <label class="check wide"><input id="force-update" type="checkbox"><span><b>آپدیت اجباری</b><small>پنجره آپدیت برای نسخه‌های قدیمی نمایش داده شود؛ کاربر بتواند فعلاً رد کند.</small></span></label>
+          <div class="wide"><label for="update-type">نوع به‌روزرسانی</label><select id="update-type"><option value="optional" selected>آپدیت اختیاری</option><option value="mandatory">آپدیت اجباری</option></select><p class="muted" id="update-type-help">اختیاری: کاربر می‌تواند پنجره را ببندد؛ حباب دانلود کنار نوار پایین نمایش داده می‌شود و استفاده از برنامه ادامه دارد.</p></div>
           <div class="wide"><button class="primary" type="submit">انتشار نسخه برای کاربران</button></div>
         </form>
         <p id="release-message" class="notice" role="status"></p>
