@@ -30,3 +30,8 @@ button:active{transform:scale(.985)}button:disabled{opacity:.55;cursor:wait}
 .empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed #294637;border-radius:12px}
 footer{text-align:center;color:#557363;font-size:10px;padding:22px}
 @media(max-width:620px){.shell{width:min(100% - 22px,920px);padding-top:15px}.login-card{padding:23px}.card{padding:17px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.welcome{align-items:flex-start}.item{align-items:flex-start;flex-direction:column}.item-actions{width:100%}.item-actions button{flex:1}}
+.edit-dialog{width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#10231b,#0a1712);color:var(--text);box-shadow:0 24px 90px #0009}
+.edit-dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:6px}
+.danger-mini{background:#392023;color:#ffcaca;border-color:#613238}
+@media(max-width:620px){.edit-dialog{padding:18px}.modal-actions{flex-direction:column-reverse}.modal-actions button{width:100%}}
