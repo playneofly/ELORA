@@ -115,6 +115,35 @@ public final class EloraAdminCenter {
         return value;
     }
 
+    public static void checkAnnouncement(Activity host) {
+        if (host == null || host.isFinishing()) return;
+        EXECUTOR.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(API + "/api/announcement").openConnection();
+                connection.setConnectTimeout(6000);
+                connection.setReadTimeout(6000);
+                int status = connection.getResponseCode();
+                if (status != 200) return;
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line; while ((line = reader.readLine()) != null) body.append(line);
+                }
+                String announcement = new JSONObject(body.toString()).optString("announcement", "").trim();
+                if (announcement.isEmpty()) return;
+                SharedPreferences prefs = host.getSharedPreferences("elora_announcements", Context.MODE_PRIVATE);
+                if (announcement.equals(prefs.getString("last_shown", ""))) return;
+                prefs.edit().putString("last_shown", announcement).apply();
+                MAIN.post(() -> {
+                    if (!host.isFinishing()) new AlertDialog.Builder(host)
+                        .setTitle("اطلاعیه ELORA").setMessage(announcement)
+                        .setPositiveButton("متوجه شدم", null).show();
+                });
+            } catch (Exception ignored) {
+            } finally { if (connection != null) connection.disconnect(); }
+        });
+    }
+
     private static void promptPassword() {
         EditText input = new EditText(activity);
         input.setSingleLine(true);
