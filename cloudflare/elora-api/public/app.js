@@ -106,7 +106,7 @@ $("release-form").addEventListener("submit", async (event) => {
     title: $("release-title").value.trim(),
     changelog: $("changelog").value.trim(),
     download_url: $("download-url").value.trim(),
-    force_update: $("force-update").checked
+    force_update: $("update-type").value === "mandatory"
   };
   try {
     const result = await api("/api/admin/releases", { method: "POST", body: JSON.stringify(payload) });
