@@ -85,7 +85,7 @@ $("login-form").addEventListener("submit", async (event) => {
   const button = event.submitter;
   button.disabled = true;
   try {
-    await api("/api/admin/login", { method: "POST", body: JSON.stringify({ password: $("password").value }) });
+    await api("/api/admin/login", { method: "POST", body: JSON.stringify({ username: $("username").value.trim(), password: $("password").value }) });
     $("password").value = "";
     showPanel();
   } catch (error) { message("login-error", error.message, true); }
