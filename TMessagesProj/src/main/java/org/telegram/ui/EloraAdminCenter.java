@@ -152,7 +152,7 @@ public final class EloraAdminCenter {
         input.setPadding(36, 24, 36, 24);
         new AlertDialog.Builder(activity)
             .setTitle("ELORA Admin Center")
-            .setMessage("ورود مدیر: @" + username)
+            .setMessage("برای ورود، رمز عبور مدیر را وارد کنید.")
             .setView(input)
             .setNegativeButton("انصراف", null)
             .setPositiveButton("ورود امن", (dialog, which) -> {
@@ -172,7 +172,7 @@ public final class EloraAdminCenter {
         String[] actions = {"انتشار نسخه جدید", "تاریخچه انتشارها", "مسدودسازی نسخه", "رفع مسدودسازی", "اطلاعیه عمومی", "آمار و گزارش", "تنظیمات عمومی", "خروج از پنل"};
         new AlertDialog.Builder(activity)
             .setTitle("ELORA Admin Center")
-            .setMessage("مدیر فعال: @" + username + "\nدسترسی سرور تأیید شده است.")
+            .setMessage("دسترسی سرور تأیید شده است.")
             .setItems(actions, (dialog, which) -> {
                 switch (which) {
                     case 0: publishVersion(); break;
