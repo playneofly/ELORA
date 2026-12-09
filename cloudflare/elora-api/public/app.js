@@ -95,6 +95,11 @@ logoutButton.addEventListener("click", async () => {
   try { await api("/api/admin/logout", { method: "POST", body: "{}" }); } catch (_) {}
   showLogin();
 });
+$("update-type").addEventListener("change", () => {
+  $("update-type-help").textContent = $("update-type").value === "mandatory"
+    ? "اجباری: پنجره قابل‌بستن نیست؛ کاربر باید نسخه جدید را نصب کند تا دوباره بتواند از برنامه استفاده کند."
+    : "اختیاری: کاربر می‌تواند پنجره را ببندد؛ حباب دانلود کنار نوار پایین نمایش داده می‌شود و استفاده از برنامه ادامه دارد.";
+});
 $("release-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = event.submitter;
