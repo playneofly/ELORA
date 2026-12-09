@@ -116,6 +116,7 @@ public final class EloraUpdateManager {
         if (activity.isFinishing()) return;
         final long nextCode = latest.optLong("version_code", 0);
         final String downloadUrl = latest.optString("download_url", "");
+        final boolean forceUpdate = latest.optBoolean("force_update", false);
         String title = latest.optString("title", "نسخه جدید ELORA آماده است");
         String version = latest.optString("version_name", "");
         String changelog = latest.optString("changelog", "");
@@ -124,15 +125,26 @@ public final class EloraUpdateManager {
                 .setTitle(title)
                 .setMessage(message)
                 .setPositiveButton("آپدیت", (d, which) -> {
-                    if (downloadUrl.startsWith("https://")) downloadAndInstall(activity, downloadUrl);
+                    if (downloadUrl.startsWith("https://")) startUpdate(activity, downloadUrl);
                     else Toast.makeText(activity, "لینک دانلود نسخه معتبر نیست.", Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton("بعداً یادآوری کن", (d, which) ->
-                        dismissedThisSessionCode = nextCode)
+                .setNegativeButton("بعداً یادآوری کن", (d, which) -> {
+                    dismissedThisSessionCode = nextCode;
+                    if (forceUpdate && downloadUrl.startsWith("https://")) org.telegram.ui.MainTabsActivity.showEloraUpdateBubble(downloadUrl);
+                })
                 .setCancelable(true)
                 .create();
-        dialog.setOnCancelListener(d -> dismissedThisSessionCode = nextCode);
+        dialog.setOnCancelListener(d -> {
+            dismissedThisSessionCode = nextCode;
+            if (forceUpdate && downloadUrl.startsWith("https://")) org.telegram.ui.MainTabsActivity.showEloraUpdateBubble(downloadUrl);
+        });
         dialog.show();
+    }
+
+    public static void startUpdate(Activity activity, String downloadUrl) {
+        if (activity == null || activity.isFinishing() || downloadUrl == null || !downloadUrl.startsWith("https://")) return;
+        org.telegram.ui.MainTabsActivity.hideEloraUpdateBubble();
+        downloadAndInstall(activity, downloadUrl);
     }
 
     public static void onActivityResumed(Activity activity) {
