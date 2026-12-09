@@ -49,6 +49,8 @@ Do not paste the release web page URL. The APK must be signed with the same rele
 - GET /api/admin/me
 - GET /api/admin/releases
 - POST /api/admin/releases
+- PUT /api/admin/releases/:id
+- DELETE /api/admin/releases/:id
 - GET /api/admin/blocked
 - POST /api/admin/blocked
 - DELETE /api/admin/blocked/:versionCode
@@ -57,7 +59,7 @@ Do not paste the release web page URL. The APK must be signed with the same rele
 - GET/POST /api/admin/settings
 - GET /api/announcement
 
-The update endpoint checks an exact blocked versionCode and the configured minimum supported version. If the installed version is not blocked, it returns the latest published release and whether an update is available. A forced update is still dismissible; after dismissing it, the Android app shows a separate floating glass download bubble beside the bottom navigation. Blocking a version is the non-dismissible gate.
+The update endpoint checks an exact blocked versionCode, the configured minimum supported version, and whether the latest release is mandatory. Optional updates can be dismissed and show a separate floating glass download bubble beside the bottom navigation. Mandatory updates and explicitly blocked versions are non-dismissible gates.
 
 The Android app includes a native Admin Center entry in Settings for the two allowlisted usernames. It supports release publishing, forced/optional update selection, block/unblock, global announcements, release statistics, and minimum supported version control. New global announcements are displayed in the app.
 
