@@ -53,9 +53,42 @@ function renderReleases(items) {
     '<div class="item"><div class="item-main"><div class="item-title">ELORA ' + escapeHtml(item.version_name) +
     ' <span class="muted">(' + escapeHtml(item.version_code) + ')</span></div><div class="item-sub">' +
     escapeHtml(item.title) + ' · ' + (item.force_update ? "آپدیت اجباری" : "آپدیت اختیاری") +
-    '</div><div class="item-sub">' + escapeHtml(item.download_url) + '</div></div><span class="live">' +
-    (item.is_published ? "منتشرشده" : "پیش‌نویس") + '</span></div>'
+    '</div><div class="item-sub">' + escapeHtml(item.download_url) + '</div><div class="item-sub">' +
+    (item.is_published ? "نسخه فعال" : "در تاریخچه") + '</div></div><div class="item-actions"><button class="mini" data-edit="' +
+    escapeHtml(item.id) + '">ویرایش</button><button class="mini danger-mini" data-delete="' +
+    escapeHtml(item.id) + '">حذف</button></div></div>'
   ).join("");
+  root.querySelectorAll("[data-edit]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const item = items.find((entry) => String(entry.id) === button.dataset.edit);
+      if (item) openEditRelease(item);
+    });
+  });
+  root.querySelectorAll("[data-delete]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const item = items.find((entry) => String(entry.id) === button.dataset.delete);
+      if (!item || !confirm("نسخه " + item.version_name + " برای همیشه از تاریخچه حذف شود؟")) return;
+      button.disabled = true;
+      try {
+        const result = await api("/api/admin/releases/" + encodeURIComponent(item.id), { method: "DELETE" });
+        message("release-message", result.message || "نسخه حذف شد.");
+        await refresh();
+      } catch (error) {
+        message("release-message", error.message, true);
+        button.disabled = false;
+      }
+    });
+  });
+}
+function openEditRelease(item) {
+  $("edit-release-id").value = item.id;
+  $("edit-version-name").value = item.version_name || "";
+  $("edit-version-code").value = item.version_code || "";
+  $("edit-release-title").value = item.title || "";
+  $("edit-changelog").value = item.changelog || "";
+  $("edit-download-url").value = item.download_url || "";
+  $("edit-update-type").value = item.force_update ? "mandatory" : "optional";
+  $("edit-release-dialog").showModal();
 }
 function renderBlocked(items) {
   const root = $("blocked-list");
@@ -120,6 +153,31 @@ $("release-form").addEventListener("submit", async (event) => {
     await refresh();
   } catch (error) { message("release-message", error.message, true); }
   finally { button.disabled = false; }
+});
+$("cancel-edit").addEventListener("click", () => $("edit-release-dialog").close());
+$("edit-release-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  const id = $("edit-release-id").value;
+  const payload = {
+    version_name: $("edit-version-name").value.trim(),
+    version_code: Number($("edit-version-code").value),
+    title: $("edit-release-title").value.trim(),
+    changelog: $("edit-changelog").value.trim(),
+    download_url: $("edit-download-url").value.trim(),
+    force_update: $("edit-update-type").value === "mandatory"
+  };
+  try {
+    const result = await api("/api/admin/releases/" + encodeURIComponent(id), { method: "PUT", body: JSON.stringify(payload) });
+    $("edit-release-dialog").close();
+    message("release-message", result.message || "نسخه ویرایش شد.");
+    await refresh();
+  } catch (error) {
+    message("release-message", error.message, true);
+  } finally {
+    button.disabled = false;
+  }
 });
 $("block-form").addEventListener("submit", async (event) => {
   event.preventDefault();
