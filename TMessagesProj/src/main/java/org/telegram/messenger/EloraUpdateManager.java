@@ -73,6 +73,7 @@ public final class EloraUpdateManager {
                     if (checking.isShowing()) checking.dismiss();
                     if (activity.isFinishing() || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) return;
                     if (blocked) {
+                        // A blocked or mandatory-update version must remain locked until the update is installed.
                         org.telegram.ui.MainTabsActivity.hideEloraUpdateBubble();
                         String reason = result.optString("reason", "ورژن فعلی برنامه منسوخ شده است لطفا برنامه رو آپدیت کنید.");
                         showBlocked(activity, reason, latest);
@@ -121,7 +122,7 @@ public final class EloraUpdateManager {
         if (activity.isFinishing()) return;
         final long nextCode = latest.optLong("version_code", 0);
         final String downloadUrl = latest.optString("download_url", "");
-        final boolean forceUpdate = latest.optBoolean("force_update", false);
+        // Mandatory releases are returned by the API as blocked; this dialog is optional-only.
         String title = latest.optString("title", "نسخه جدید ELORA آماده است");
         String version = latest.optString("version_name", "");
         String changelog = latest.optString("changelog", "");
@@ -135,13 +136,13 @@ public final class EloraUpdateManager {
                 })
                 .setNegativeButton("بعداً یادآوری کن", (d, which) -> {
                     dismissedThisSessionCode = nextCode;
-                    if (forceUpdate && downloadUrl.startsWith("https://")) org.telegram.ui.MainTabsActivity.showEloraUpdateBubble(downloadUrl);
+                    if (downloadUrl.startsWith("https://")) org.telegram.ui.MainTabsActivity.showEloraUpdateBubble(downloadUrl);
                 })
                 .setCancelable(true)
                 .create();
         dialog.setOnCancelListener(d -> {
             dismissedThisSessionCode = nextCode;
-            if (forceUpdate && downloadUrl.startsWith("https://")) org.telegram.ui.MainTabsActivity.showEloraUpdateBubble(downloadUrl);
+            if (downloadUrl.startsWith("https://")) org.telegram.ui.MainTabsActivity.showEloraUpdateBubble(downloadUrl);
         });
         dialog.show();
     }
