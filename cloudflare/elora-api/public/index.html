@@ -59,7 +59,20 @@
         <div class="section-head"><div><h2>نسخه‌های منتشرشده</h2><p class="muted">آخرین نسخه فعال و تاریخچه نسخه‌ها</p></div><span class="number">03</span></div>
         <div id="release-list" class="list"></div>
       </section>
-      <footer>ELORA • Update Management</footer>
+        <dialog id="edit-release-dialog" class="edit-dialog">
+      <form id="edit-release-form" class="form-grid">
+        <div class="wide"><div class="eyebrow">RELEASE HISTORY</div><h2>ویرایش نسخه</h2><p class="muted">اطلاعات نسخه را اصلاح و ذخیره کنید.</p></div>
+        <input id="edit-release-id" type="hidden">
+        <div><label for="edit-version-name">شماره نسخه نمایشی</label><input id="edit-version-name" required></div>
+        <div><label for="edit-version-code">versionCode اندروید</label><input id="edit-version-code" type="number" min="1" step="1" required></div>
+        <div class="wide"><label for="edit-release-title">عنوان آپدیت</label><input id="edit-release-title" required maxlength="120"></div>
+        <div class="wide"><label for="edit-changelog">تغییرات این نسخه</label><textarea id="edit-changelog" rows="5" required maxlength="8000"></textarea></div>
+        <div class="wide"><label for="edit-download-url">لینک مستقیم APK</label><input id="edit-download-url" type="url" required dir="ltr"></div>
+        <div class="wide"><label for="edit-update-type">نوع به‌روزرسانی</label><select id="edit-update-type"><option value="optional">آپدیت اختیاری</option><option value="mandatory">آپدیت اجباری</option></select></div>
+        <div class="modal-actions wide"><button id="cancel-edit" class="ghost" type="button">انصراف</button><button class="primary" type="submit">ذخیره تغییرات</button></div>
+      </form>
+    </dialog>
+  <footer>ELORA • Update Management</footer>
     </section>
   </main>
   <script src="/app.js" defer></script>
