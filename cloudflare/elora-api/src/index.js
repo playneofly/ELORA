@@ -24,16 +24,20 @@ async function sign(payload, secret) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)));
 }
-async function makeSession(secret) {
-  const payload = JSON.stringify({ exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS });
+const ADMIN_USERNAMES = new Set(["alrznsb", "alrznsb3"]);
+function allowedAdmin(username) { return ADMIN_USERNAMES.has(String(username || "").replace(/^@/, "").toLowerCase()); }
+async function makeSession(secret, username) {
+  const payload = JSON.stringify({ username: String(username).toLowerCase(), exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS });
   return base64url(encoder.encode(payload)) + "." + base64url(await sign(payload, secret));
 }
 async function validSession(request, secret) {
   if (!secret) return false;
   const cookieHeader = request.headers.get("Cookie") || "";
   const match = cookieHeader.split(";").map(v => v.trim()).find(v => v.startsWith(COOKIE_NAME + "="));
-  if (!match) return false;
-  const parts = match.slice(COOKIE_NAME.length + 1).split(".");
+  const bearer = request.headers.get("Authorization") || "";
+  const token = bearer.startsWith("Bearer ") ? bearer.slice(7).trim() : (match ? match.slice(COOKIE_NAME.length + 1) : "");
+  if (!token) return null;
+  const parts = token.split(".");
   if (parts.length !== 2) return false;
   try {
     const payload = new TextDecoder().decode(fromBase64url(parts[0]));
@@ -42,7 +46,8 @@ async function validSession(request, secret) {
     if (expected.length !== actual.length) return false;
     let diff = 0;
     for (let i = 0; i < expected.length; i++) diff |= expected[i] ^ actual[i];
-    return diff === 0 && JSON.parse(payload).exp > Math.floor(Date.now() / 1000);
+    const claims = JSON.parse(payload);
+    return diff === 0 && claims.exp > Math.floor(Date.now() / 1000) && allowedAdmin(claims.username) ? claims : null;
   } catch (_) { return false; }
 }
 function sessionCookie(value, maxAge) {
@@ -62,6 +67,11 @@ async function handleApi(request, env) {
   const method = request.method;
 
   if (path === "/api/health" && method === "GET") return json({ ok: true, service: "ELORA Update API" });
+
+  if (path === "/api/announcement" && method === "GET") {
+    const item = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key = 'announcement'").first();
+    return json({ announcement: item ? item.setting_value : "" });
+  }
 
   if (path === "/api/update" && method === "GET") {
     const rawCode = url.searchParams.get("versionCode");
@@ -87,10 +97,11 @@ async function handleApi(request, env) {
     if (!sameOrigin(request)) return json({ error: "Invalid origin" }, 403);
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({ error: "Admin secrets are not configured in Cloudflare Worker." }, 503);
     const body = await readJson(request);
-    if (!body || typeof body.password !== "string" || body.password.length > 512) return json({ error: "رمز عبور معتبر نیست." }, 400);
+    if (!body || typeof body.username !== "string" || !allowedAdmin(body.username)) return json({ error: "این حساب اجازه ورود به پنل مدیریت را ندارد." }, 403);
+    if (typeof body.password !== "string" || body.password.length > 512) return json({ error: "رمز عبور معتبر نیست." }, 400);
     if (body.password !== env.ADMIN_PASSWORD) return json({ error: "رمز عبور اشتباه است." }, 401);
-    const token = await makeSession(env.SESSION_SECRET);
-    return new Response(JSON.stringify({ ok: true }), {
+    const token = await makeSession(env.SESSION_SECRET, body.username);
+    return new Response(JSON.stringify({ ok: true, token, username: body.username.toLowerCase() }), {
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "set-cookie": sessionCookie(token, SESSION_SECONDS) }
     });
   }
@@ -103,8 +114,48 @@ async function handleApi(request, env) {
 
   if (path.startsWith("/api/admin/")) {
     if (!sameOrigin(request)) return json({ error: "Invalid origin" }, 403);
-    if (!(await validSession(request, env.SESSION_SECRET))) return json({ error: "برای ادامه وارد پنل شوید." }, 401);
-    if (path === "/api/admin/me" && method === "GET") return json({ ok: true });
+    const adminSession = await validSession(request, env.SESSION_SECRET);
+    if (!adminSession) return json({ error: "برای ادامه وارد پنل شوید." }, 401);
+    if (path === "/api/admin/me" && method === "GET") return json({ ok: true, username: adminSession.username });
+
+    if (path === "/api/admin/announcement" && method === "GET") {
+      const item = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key = 'announcement'").first();
+      return json({ announcement: item ? item.setting_value : "" });
+    }
+    if (path === "/api/admin/announcement" && method === "POST") {
+      const body = await readJson(request);
+      const announcement = String(body && body.announcement || "").trim();
+      if (announcement.length > 2000) return json({ error: "متن اطلاعیه حداکثر ۲۰۰۰ نویسه باشد." }, 400);
+      await env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('announcement', ?, ?)").bind(announcement, new Date().toISOString()).run();
+      await env.DB.prepare("INSERT INTO admin_logs (action, details) VALUES ('set_announcement', ?)").bind(announcement.slice(0, 300)).run();
+      return json({ ok: true, message: "اطلاعیه ذخیره شد." });
+    }
+    if (path === "/api/admin/stats" && method === "GET") {
+      const releases = await env.DB.prepare("SELECT COUNT(*) AS count FROM releases").first();
+      const blocked = await env.DB.prepare("SELECT COUNT(*) AS count FROM blocked_versions").first();
+      const published = await env.DB.prepare("SELECT version_name, version_code, force_update, published_at FROM releases WHERE is_published = 1 ORDER BY version_code DESC LIMIT 1").first();
+      const logs = await env.DB.prepare("SELECT action, details, created_at FROM admin_logs ORDER BY id DESC LIMIT 10").all();
+      return json({ releaseCount: releases ? releases.count : 0, blockedCount: blocked ? blocked.count : 0, latest: published || null, logs: logs.results || [] });
+    }
+    if (path === "/api/admin/settings" && method === "GET") {
+      const result = await env.DB.prepare("SELECT setting_key, setting_value FROM app_settings WHERE setting_key IN ('maintenance_mode', 'min_supported_version_code')").all();
+      const settings = {}; for (const item of (result.results || [])) settings[item.setting_key] = item.setting_value;
+      return json({ settings });
+    }
+    if (path === "/api/admin/settings" && method === "POST") {
+      const body = await readJson(request);
+      if (!body) return json({ error: "اطلاعات تنظیمات معتبر نیست." }, 400);
+      const maintenance = body.maintenance_mode === true ? "true" : "false";
+      const minCode = Number(body.min_supported_version_code || 0);
+      if (!Number.isSafeInteger(minCode) || minCode < 0) return json({ error: "حداقل versionCode معتبر نیست." }, 400);
+      const now = new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('maintenance_mode', ?, ?)").bind(maintenance, now),
+        env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('min_supported_version_code', ?, ?)").bind(String(minCode), now),
+        env.DB.prepare("INSERT INTO admin_logs (action, details) VALUES ('update_settings', ?)").bind("maintenance=" + maintenance + ", minVersion=" + minCode)
+      ]);
+      return json({ ok: true, message: "تنظیمات ذخیره شد." });
+    }
 
     if (path === "/api/admin/releases" && method === "GET") {
       const result = await env.DB.prepare(
