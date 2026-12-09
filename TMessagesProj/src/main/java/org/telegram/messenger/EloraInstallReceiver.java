@@ -1,6 +1,6 @@
 package org.telegram.messenger;
 
-import android.app.PackageInstaller;
+import android.content.pm.PackageInstaller;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
