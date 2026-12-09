@@ -210,9 +210,9 @@ public final class EloraAdminCenter {
         prompt("انتشار نسخه • ۴ از ۵", "توضیحات تغییرات", false, d -> { v[3] = d;
         prompt("انتشار نسخه • ۵ از ۵", "لینک مستقیم APK از GitHub Releases", false, e -> { v[4] = e;
             new AlertDialog.Builder(activity).setTitle("نوع آپدیت")
-                .setMessage("این نسخه به‌صورت اجباری به کاربران پیشنهاد شود؟\nاجباری بودن به‌تنهایی نسخه را مسدود نمی‌کند.")
-                .setNegativeButton("اختیاری", (x, y) -> sendRelease(v, false))
-                .setPositiveButton("اجباری", (x, y) -> sendRelease(v, true)).show();
+                .setMessage("نوع انتشار را انتخاب کن:\n\nاختیاری: پنجره قابل بستن است؛ با بستن آن، حباب دانلود کنار نوار پایین ظاهر می‌شود.\n\nاجباری: استفاده از برنامه قفل می‌شود و کاربر فقط با نصب نسخه جدید می‌تواند ادامه دهد.")
+                .setNegativeButton("اختیاری • حباب‌دار", (x, y) -> sendRelease(v, false))
+                .setPositiveButton("اجباری • قفل برنامه", (x, y) -> sendRelease(v, true)).show();
         }); }); }); }); });
     }
 
