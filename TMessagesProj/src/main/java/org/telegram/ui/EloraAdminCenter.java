@@ -264,19 +264,25 @@ public final class EloraAdminCenter {
             JSONObject settings = result.optJSONObject("settings");
             boolean maintenance = settings != null && "true".equalsIgnoreCase(settings.optString("maintenance_mode", "false"));
             String minCode = settings == null ? "0" : settings.optString("min_supported_version_code", "0");
-            final boolean[] nextMaintenance = {maintenance};
-            final String[] nextMin = {minCode};
-            prompt("حداقل نسخه پشتیبانی‌شده", "versionCode؛ صفر یعنی غیرفعال", true, code -> {
-                nextMin[0] = code.isEmpty() ? "0" : code;
-                JSONObject body = new JSONObject();
-                try { body.put("maintenance_mode", nextMaintenance[0]); body.put("min_supported_version_code", Integer.parseInt(nextMin[0])); }
-                catch (Exception e) { toast("کد نسخه معتبر نیست."); return; }
-                request("POST", "/api/admin/settings", body, true, saved -> { toast(saved.optString("message", "ذخیره شد.")); showDashboard(); }, EloraAdminCenter::toast);
-            });
-            new AlertDialog.Builder(activity).setTitle("وضعیت نگهداری سرویس")
-                .setMessage("حالت نگهداری اکنون " + (maintenance ? "روشن" : "خاموش") + " است.\nبرای ادامه، کد حداقل نسخه را وارد کنید.")
-                .setPositiveButton(maintenance ? "خاموش شود" : "روشن شود", (d, w) -> nextMaintenance[0] = !maintenance)
-                .setNegativeButton("فقط ادامه", (d, w) -> nextMaintenance[0] = maintenance).show();
+            String[] choices = {"روشن کردن حالت نگهداری", "خاموش کردن حالت نگهداری", "بدون تغییر"};
+            new AlertDialog.Builder(activity).setTitle("تنظیمات عمومی")
+                .setMessage("وضعیت فعلی: " + (maintenance ? "حالت نگهداری روشن" : "حالت نگهداری خاموش") + "\nحداقل نسخه فعلی: " + minCode)
+                .setItems(choices, (dialog, which) -> {
+                    final boolean nextMaintenance = which == 2 ? maintenance : which == 0;
+                    prompt("حداقل نسخه پشتیبانی‌شده", "versionCode؛ صفر یعنی غیرفعال", true, code -> {
+                        String value = code.isEmpty() ? minCode : code;
+                        JSONObject body = new JSONObject();
+                        try {
+                            body.put("maintenance_mode", nextMaintenance);
+                            body.put("min_supported_version_code", Integer.parseInt(value));
+                        } catch (Exception e) { toast("کد نسخه معتبر نیست."); return; }
+                        request("POST", "/api/admin/settings", body, true, saved -> {
+                            toast(saved.optString("message", "تنظیمات ذخیره شد."));
+                            showDashboard();
+                        }, EloraAdminCenter::toast);
+                    });
+                })
+                .setNegativeButton("بازگشت", (dialog, which) -> showDashboard()).show();
         }, EloraAdminCenter::toast);
     }
 
