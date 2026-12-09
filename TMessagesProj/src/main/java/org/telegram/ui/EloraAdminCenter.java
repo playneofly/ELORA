@@ -169,19 +169,20 @@ public final class EloraAdminCenter {
 
     private static void showDashboard() {
         if (!isAlive()) return;
-        String[] actions = {"انتشار نسخه جدید", "مسدودسازی نسخه", "رفع مسدودسازی", "اطلاعیه عمومی", "آمار و گزارش", "تنظیمات عمومی", "خروج از پنل"};
+        String[] actions = {"انتشار نسخه جدید", "تاریخچه انتشارها", "مسدودسازی نسخه", "رفع مسدودسازی", "اطلاعیه عمومی", "آمار و گزارش", "تنظیمات عمومی", "خروج از پنل"};
         new AlertDialog.Builder(activity)
             .setTitle("ELORA Admin Center")
             .setMessage("مدیر فعال: @" + username + "\nدسترسی سرور تأیید شده است.")
             .setItems(actions, (dialog, which) -> {
                 switch (which) {
                     case 0: publishVersion(); break;
-                    case 1: blockVersion(); break;
-                    case 2: unblockVersion(); break;
-                    case 3: editAnnouncement(); break;
-                    case 4: showStats(); break;
-                    case 5: editSettings(); break;
-                    case 6:
+                    case 1: showReleaseHistory(); break;
+                    case 2: blockVersion(); break;
+                    case 3: unblockVersion(); break;
+                    case 4: editAnnouncement(); break;
+                    case 5: showStats(); break;
+                    case 6: editSettings(); break;
+                    case 7:
                         activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("token_" + username).apply();
                         token = "";
                         toast("از پنل خارج شدی.");
@@ -227,6 +228,80 @@ public final class EloraAdminCenter {
             toast(result.optString("message", "نسخه منتشر شد."));
             showDashboard();
         }, EloraAdminCenter::toast);
+    }
+
+    private static void showReleaseHistory() {
+        request("GET", "/api/admin/releases", null, true, result -> {
+            JSONArray items = result.optJSONArray("releases");
+            if (items == null || items.length() == 0) {
+                new AlertDialog.Builder(activity).setTitle("تاریخچه انتشارها")
+                    .setMessage("هنوز نسخه‌ای ثبت نشده است.")
+                    .setPositiveButton("بازگشت", (d, w) -> showDashboard()).show();
+                return;
+            }
+            String[] labels = new String[items.length()];
+            int[] ids = new int[items.length()];
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject item = items.optJSONObject(i);
+                ids[i] = item == null ? 0 : item.optInt("id");
+                labels[i] = item == null ? "نسخه نامشخص" :
+                    item.optString("version_name") + " • code " + item.optInt("version_code") +
+                    (item.optInt("is_published") == 1 ? " • فعال" : " • آرشیو") +
+                    (item.optInt("force_update") == 1 ? " • اجباری" : " • اختیاری");
+            }
+            new AlertDialog.Builder(activity).setTitle("تاریخچه انتشارها")
+                .setItems(labels, (d, which) -> releaseActions(items.optJSONObject(which), ids[which]))
+                .setNegativeButton("بازگشت", (d, w) -> showDashboard()).show();
+        }, EloraAdminCenter::toast);
+    }
+
+    private static void releaseActions(JSONObject item, int id) {
+        if (item == null || id <= 0) { toast("اطلاعات نسخه معتبر نیست."); return; }
+        new AlertDialog.Builder(activity)
+            .setTitle(item.optString("version_name"))
+            .setMessage("عنوان: " + item.optString("title") + "\nکد نسخه: " + item.optInt("version_code") +
+                "\nوضعیت: " + (item.optInt("is_published") == 1 ? "منتشرشده" : "تاریخچه") +
+                "\nتاریخ انتشار: " + item.optString("published_at", "—") +
+                "\n\nتغییرات:\n" + item.optString("changelog"))
+            .setPositiveButton("ویرایش نسخه", (d, w) -> editRelease(item, id))
+            .setNeutralButton("حذف نسخه", (d, w) -> new AlertDialog.Builder(activity)
+                .setTitle("حذف نسخه")
+                .setMessage("این نسخه برای همیشه از تاریخچه انتشار حذف شود؟")
+                .setNegativeButton("انصراف", (x, y) -> showReleaseHistory())
+                .setPositiveButton("حذف قطعی", (x, y) -> request("DELETE", "/api/admin/releases/" + id, null, true,
+                    r -> { toast(r.optString("message", "نسخه حذف شد.")); showReleaseHistory(); }, EloraAdminCenter::toast)).show())
+            .setNegativeButton("بازگشت", (d, w) -> showReleaseHistory()).show();
+    }
+
+    private static void editRelease(JSONObject item, int id) {
+        final String[] v = new String[5];
+        v[0] = item.optString("version_name");
+        v[1] = String.valueOf(item.optInt("version_code"));
+        v[2] = item.optString("title");
+        v[3] = item.optString("changelog");
+        v[4] = item.optString("download_url");
+        prompt("ویرایش • شماره نسخه", "مثلاً 1.0.1", false, a -> { v[0] = a;
+        prompt("ویرایش • versionCode", "کد عددی نسخه", true, b -> { v[1] = b;
+        prompt("ویرایش • عنوان", "عنوان آپدیت", false, c -> { v[2] = c;
+        prompt("ویرایش • توضیحات", "توضیحات تغییرات", false, d -> { v[3] = d;
+        prompt("ویرایش • لینک APK", "لینک مستقیم GitHub Releases", false, e -> { v[4] = e;
+            new AlertDialog.Builder(activity).setTitle("نوع آپدیت")
+                .setMessage("این نسخه اختیاری باشد یا اجباری؟")
+                .setNegativeButton("اختیاری", (x, y) -> saveReleaseEdit(id, v, false))
+                .setPositiveButton("اجباری", (x, y) -> saveReleaseEdit(id, v, true)).show();
+        }); }); }); }); });
+    }
+
+    private static void saveReleaseEdit(int id, String[] v, boolean force) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("version_name", v[0]); body.put("version_code", Integer.parseInt(v[1]));
+            body.put("title", v[2]); body.put("changelog", v[3]); body.put("download_url", v[4]);
+            body.put("force_update", force);
+        } catch (Exception e) { toast("اطلاعات نسخه معتبر نیست."); return; }
+        request("PUT", "/api/admin/releases/" + id, body, true,
+            result -> { toast(result.optString("message", "نسخه ویرایش شد.")); showReleaseHistory(); },
+            EloraAdminCenter::toast);
     }
 
     private static void blockVersion() {
