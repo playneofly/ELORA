@@ -147,14 +147,12 @@ async function handleApi(request, env) {
     if (path === "/api/admin/settings" && method === "POST") {
       const body = await readJson(request);
       if (!body) return json({ error: "اطلاعات تنظیمات معتبر نیست." }, 400);
-      const maintenance = body.maintenance_mode === true ? "true" : "false";
       const minCode = Number(body.min_supported_version_code || 0);
       if (!Number.isSafeInteger(minCode) || minCode < 0) return json({ error: "حداقل versionCode معتبر نیست." }, 400);
       const now = new Date().toISOString();
       await env.DB.batch([
-        env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('maintenance_mode', ?, ?)").bind(maintenance, now),
         env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES ('min_supported_version_code', ?, ?)").bind(String(minCode), now),
-        env.DB.prepare("INSERT INTO admin_logs (action, details) VALUES ('update_settings', ?)").bind("maintenance=" + maintenance + ", minVersion=" + minCode)
+        env.DB.prepare("INSERT INTO admin_logs (action, details) VALUES ('update_settings', ?)").bind("minVersion=" + minCode)
       ]);
       return json({ ok: true, message: "تنظیمات ذخیره شد." });
     }
