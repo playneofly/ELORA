@@ -278,6 +278,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     }
                 } else if (id == 2) {
                     presentSettingFragment(new LogoutActivity());
+                } else if (id == 77) {
+                    TLRPC.User adminUser = getUserConfig().getCurrentUser();
+                    if (adminUser != null && EloraAdminCenter.isAllowed(adminUser.username)) {
+                        EloraAdminCenter.show(getParentActivity(), adminUser.username);
+                    }
                 }
             }
         });
@@ -311,6 +316,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         otherItem = menu.addItem(1, R.drawable.ic_ab_other);
         otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
         otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
+        TLRPC.User signedInUser = getUserConfig().getCurrentUser();
+        if (signedInUser != null && EloraAdminCenter.isAllowed(signedInUser.username)) {
+            otherItem.addSubItem(77, R.drawable.ic_ab_other, "ELORA Admin Center");
+        }
 
         search = new ProfileActivity.SearchAdapter(this, context) {
             @Override
