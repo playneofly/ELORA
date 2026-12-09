@@ -82,11 +82,13 @@ async function handleApi(request, env) {
     const blocked = await env.DB.prepare(
       "SELECT version_code, version_name, reason FROM blocked_versions WHERE version_code = ?"
     ).bind(installedCode).first();
+    const minimum = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key = 'min_supported_version_code'").first();
+    const minimumCode = minimum ? Number(minimum.setting_value) || 0 : 0;
     const latest = await env.DB.prepare(
       "SELECT id, version_name, version_code, title, changelog, download_url, sha256, file_size, force_update, published_at FROM releases WHERE is_published = 1 ORDER BY version_code DESC LIMIT 1"
     ).first();
-    if (blocked) {
-      return json({ blocked: true, reason: blocked.reason || "این نسخه دیگر پشتیبانی نمی‌شود.", installedVersionCode: installedCode, latest: latest || null });
+    if (blocked || (minimumCode > 0 && installedCode < minimumCode)) {
+      return json({ blocked: true, reason: blocked ? (blocked.reason || "این نسخه دیگر پشتیبانی نمی‌شود.") : "این نسخه دیگر پشتیبانی نمی‌شود. لطفاً ELORA را به‌روزرسانی کنید.", installedVersionCode: installedCode, latest: latest || null });
     }
     if (!latest) return json({ blocked: false, updateAvailable: false, latest: null });
     const updateAvailable = latest.version_code > installedCode;
