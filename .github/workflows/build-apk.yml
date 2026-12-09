@@ -5,7 +5,22 @@ on:
     branches: [master, main]
     paths:
       - '.github/workflows/build-apk.yml'
-      - '**'
+      - 'TMessagesProj/**'
+      - 'TMessagesProj_AppStandalone/**'
+      - 'TMessagesProj_App/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'settings.gradle'
+      - 'settings.gradle.kts'
+      - 'build.gradle'
+      - 'build.gradle.kts'
+      - 'gradle.properties'
+      - '**/*.gradle'
+      - '**/*.gradle.kts'
+      - '**/gradle-wrapper.properties'
+      - '.gitmodules'
+      - 'submodules/**'
   workflow_dispatch:
 
 permissions:
