@@ -165,7 +165,7 @@ async function handleApi(request, env) {
 
     if (path === "/api/admin/releases" && method === "GET") {
       const result = await env.DB.prepare(
-        "SELECT id, version_name, version_code, title, changelog, download_url, force_update, is_published, created_at, published_at FROM releases ORDER BY version_code DESC LIMIT 100"
+        "SELECT id, version_name, version_code, title, changelog, download_url, force_update, is_published, created_at, published_at FROM releases ORDER BY version_code DESC"
       ).all();
       return json({ releases: result.results || [] });
     }
