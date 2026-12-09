@@ -73,11 +73,16 @@ public final class EloraUpdateManager {
                     if (checking.isShowing()) checking.dismiss();
                     if (activity.isFinishing() || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) return;
                     if (blocked) {
+                        org.telegram.ui.MainTabsActivity.hideEloraUpdateBubble();
                         String reason = result.optString("reason", "ورژن فعلی برنامه منسوخ شده است لطفا برنامه رو آپدیت کنید.");
                         showBlocked(activity, reason, latest);
                         return;
                     }
-                    if (!result.optBoolean("updateAvailable", false) || latest == null) return;
+                    if (!result.optBoolean("updateAvailable", false) || latest == null) {
+                        org.telegram.ui.MainTabsActivity.hideEloraUpdateBubble();
+                        return;
+                    }
+                    try { latest.put("force_update", result.optBoolean("forceUpdate", false)); } catch (Exception ignored) {}
                     long nextCode = latest.optLong("version_code", 0);
                     if (nextCode <= 0 || dismissedThisSessionCode == nextCode) return;
                     showUpdate(activity, latest);
