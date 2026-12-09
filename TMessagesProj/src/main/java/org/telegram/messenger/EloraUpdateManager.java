@@ -2,7 +2,7 @@ package org.telegram.messenger;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.PackageInstaller;
+import android.content.pm.PackageInstaller;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
