@@ -1270,7 +1270,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         MainTabsActivity host = eloraTabsHost == null ? null : eloraTabsHost.get();
         if (host == null || downloadUrl == null || !downloadUrl.startsWith("https://")) return;
         AndroidUtilities.runOnUIThread(() -> {
-            if (host.isFinishingOrDestroyed()) return;
+            if (host.getParentActivity() == null || host.getParentActivity().isFinishing()) return;
             host.eloraPendingUpdateUrl = downloadUrl;
             if (host.eloraUpdateBubble == null) {
                 TextView bubble = new TextView(host.getParentActivity());
