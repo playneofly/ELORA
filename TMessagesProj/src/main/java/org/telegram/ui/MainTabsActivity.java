@@ -334,6 +334,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     @Override
     public void onResume() {
         super.onResume();
+        EloraAdminCenter.checkAnnouncement(getParentActivity());
         blur3_updateColors();
         checkContactsTabBadge();
         checkUnreadCount(true);
