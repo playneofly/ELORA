@@ -28,6 +28,8 @@ The expected tables are releases, blocked_versions, app_settings, and admin_logs
    - SESSION_SECRET: a separate random secret, at least 32 characters.
 6. Deploy the Worker. The panel is served at the Worker root URL.
 
+Only these Telegram usernames are allowlisted for admin login: @alrznsb and @ALRZNSB3. Both the web panel and the in-app Admin Center require the configured ADMIN_PASSWORD; the Worker also signs a 12-hour session token. Never expose or commit either Worker secret.
+
 If the GitHub integration cannot use a nested root directory, set the build/deploy working directory to cloudflare/elora-api. Do not move the Android source folders.
 
 ## GitHub release asset URL
@@ -50,12 +52,14 @@ Do not paste the release web page URL. The APK must be signed with the same rele
 - GET /api/admin/blocked
 - POST /api/admin/blocked
 - DELETE /api/admin/blocked/:versionCode
+- GET/POST /api/admin/announcement
+- GET /api/admin/stats
+- GET/POST /api/admin/settings
+- GET /api/announcement
 
-The update endpoint checks an exact blocked versionCode first. If not blocked, it returns the latest published release and whether an update is available. Forced update is a dismissible prompt flag; blocking a version is the non-dismissible gate.
+The update endpoint checks an exact blocked versionCode and the configured minimum supported version. If the installed version is not blocked, it returns the latest published release and whether an update is available. A forced update is still dismissible; after dismissing it, the Android app shows a separate floating glass download bubble beside the bottom navigation. Blocking a version is the non-dismissible gate.
 
-## Android integration note
-
-The Worker and admin panel do not automatically add update downloading and installation to Android. The Android client still needs to call /api/update on launch, prioritize blocked=true, show the forced/optional update UI, download the APK to app-private cache, launch Android's package installer, and delete the temporary APK only after PackageInstaller confirms successful installation. Android still requires the user's installation confirmation.
+The Android app includes a native Admin Center entry in Settings for the two allowlisted usernames. It supports release publishing, forced/optional update selection, block/unblock, global announcements, release statistics, and minimum supported version control. New global announcements are displayed in the app.
 
 ## Deployment refresh
 
