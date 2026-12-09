@@ -42,7 +42,7 @@
         android:largeHeap="true"
         android:supportsRtl="false"
         android:requestLegacyExternalStorage="true"
-        tools:replace="android:supportsRtl">
+        tools:replace="android:icon,android:roundIcon,android:supportsRtl">
 
         <activity-alias
             android:enabled="false"
