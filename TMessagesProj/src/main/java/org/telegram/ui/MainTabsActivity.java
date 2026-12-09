@@ -29,6 +29,8 @@ import android.view.accessibility.AccessibilityEvent;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.graphics.drawable.GradientDrawable;
+import java.lang.ref.WeakReference;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -94,6 +96,10 @@ import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 
 public class MainTabsActivity extends ViewPagerActivity implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
+
+    private static WeakReference<MainTabsActivity> eloraTabsHost = new WeakReference<>(null);
+    private TextView eloraUpdateBubble;
+    private String eloraPendingUpdateUrl;
 
     public static final int TABS_COUNT = 4;
     /**
@@ -366,6 +372,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     @Override
     public View createView(Context context) {
         super.createView(context);
+        eloraTabsHost = new WeakReference<>(this);
         tabletLayout = false;
 
         tabsView = new MainTabsLayout(context, resourceProvider);
@@ -451,6 +458,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
+        tabsViewWrapper.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> positionEloraUpdateBubble());
 
         updateLayoutWrapper = new UpdateLayoutWrapper(context);
         contentView.addView(updateLayoutWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
@@ -1257,6 +1265,66 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     /* * */
+
+    public static void showEloraUpdateBubble(String downloadUrl) {
+        MainTabsActivity host = eloraTabsHost == null ? null : eloraTabsHost.get();
+        if (host == null || downloadUrl == null || !downloadUrl.startsWith("https://")) return;
+        AndroidUtilities.runOnUIThread(() -> {
+            if (host.isFinishingOrDestroyed()) return;
+            host.eloraPendingUpdateUrl = downloadUrl;
+            if (host.eloraUpdateBubble == null) {
+                TextView bubble = new TextView(host.getParentActivity());
+                bubble.setText("↓");
+                bubble.setTextSize(25);
+                bubble.setGravity(Gravity.CENTER);
+                bubble.setTextColor(Color.WHITE);
+                GradientDrawable glass = new GradientDrawable();
+                glass.setShape(GradientDrawable.OVAL);
+                glass.setColor(0xE6173028);
+                glass.setStroke(dp(1.2f), 0xCC69DDAE);
+                bubble.setBackground(glass);
+                bubble.setElevation(dp(9));
+                bubble.setContentDescription("دانلود آپدیت اجباری ELORA");
+                bubble.setOnClickListener(v -> {
+                    String url = host.eloraPendingUpdateUrl;
+                    if (url != null) {
+                        bubble.setEnabled(false);
+                        bubble.animate().alpha(0.55f).setDuration(120).start();
+                        org.telegram.messenger.EloraUpdateManager.startUpdate(host.getParentActivity(), url);
+                    }
+                });
+                host.eloraUpdateBubble = bubble;
+                host.tabsViewWrapper.addView(bubble, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.LEFT));
+            }
+            host.eloraUpdateBubble.setVisibility(View.VISIBLE);
+            host.eloraUpdateBubble.setAlpha(1f);
+            host.eloraUpdateBubble.setEnabled(true);
+            host.tabsView.setMaxWidth(dp(272 + DialogsActivity.MAIN_TABS_MARGIN * 2));
+            host.tabsView.setTranslationX(dp(28));
+            host.positionEloraUpdateBubble();
+            host.tabsView.requestLayout();
+        });
+    }
+
+    public static void hideEloraUpdateBubble() {
+        MainTabsActivity host = eloraTabsHost == null ? null : eloraTabsHost.get();
+        if (host == null) return;
+        AndroidUtilities.runOnUIThread(() -> {
+            host.eloraPendingUpdateUrl = null;
+            if (host.eloraUpdateBubble != null) host.eloraUpdateBubble.setVisibility(View.GONE);
+            if (host.tabsView != null) {
+                host.tabsView.setTranslationX(0);
+                host.tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
+                host.tabsView.requestLayout();
+            }
+        });
+    }
+
+    private void positionEloraUpdateBubble() {
+        if (eloraUpdateBubble == null || tabsView == null || tabsViewWrapper == null || eloraUpdateBubble.getVisibility() != View.VISIBLE) return;
+        eloraUpdateBubble.setX(Math.max(dp(4), tabsView.getLeft() + dp(28) - dp(52)));
+        eloraUpdateBubble.setY(Math.max(0, (tabsViewWrapper.getHeight() - dp(48)) / 2f));
+    }
 
     private class MainTabsActivityControllerImpl implements MainTabsActivityController {
         @Override
