@@ -99,6 +99,7 @@ import me.vkryl.android.animator.FactorAnimator;
 public class MainTabsActivity extends ViewPagerActivity implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
 
     private static WeakReference<MainTabsActivity> eloraTabsHost = new WeakReference<>(null);
+    private static volatile String queuedEloraUpdateUrl;
     private TextView eloraUpdateBubble;
     private String eloraPendingUpdateUrl;
 
@@ -472,6 +473,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         updateLayout();
         checkUnreadCount(false);
+        if (queuedEloraUpdateUrl != null) showEloraUpdateBubble(queuedEloraUpdateUrl);
         return contentView;
     }
 
@@ -1269,8 +1271,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     /* * */
 
     public static void showEloraUpdateBubble(String downloadUrl) {
+        if (downloadUrl == null || !downloadUrl.startsWith("https://")) return;
+        queuedEloraUpdateUrl = downloadUrl;
         MainTabsActivity host = eloraTabsHost == null ? null : eloraTabsHost.get();
-        if (host == null || downloadUrl == null || !downloadUrl.startsWith("https://")) return;
+        if (host == null || host.tabsViewWrapper == null || host.tabsView == null || host.getParentActivity() == null) return;
         AndroidUtilities.runOnUIThread(() -> {
             if (host.getParentActivity() == null || host.getParentActivity().isFinishing()) return;
             host.eloraPendingUpdateUrl = downloadUrl;
@@ -1309,6 +1313,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     public static void hideEloraUpdateBubble() {
+        queuedEloraUpdateUrl = null;
         MainTabsActivity host = eloraTabsHost == null ? null : eloraTabsHost.get();
         if (host == null) return;
         AndroidUtilities.runOnUIThread(() -> {
