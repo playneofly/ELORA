@@ -87,12 +87,18 @@ async function handleApi(request, env) {
     const latest = await env.DB.prepare(
       "SELECT id, version_name, version_code, title, changelog, download_url, sha256, file_size, force_update, published_at FROM releases WHERE is_published = 1 ORDER BY version_code DESC LIMIT 1"
     ).first();
-    if (blocked || (minimumCode > 0 && installedCode < minimumCode)) {
-      return json({ blocked: true, reason: blocked ? (blocked.reason || "این نسخه دیگر پشتیبانی نمی‌شود.") : "این نسخه دیگر پشتیبانی نمی‌شود. لطفاً ELORA را به‌روزرسانی کنید.", installedVersionCode: installedCode, latest: latest || null });
+    const updateAvailable = !!latest && latest.version_code > installedCode;
+    const mandatoryUpdate = updateAvailable && latest.force_update === 1;
+    if (blocked || (minimumCode > 0 && installedCode < minimumCode) || mandatoryUpdate) {
+      const reason = blocked
+        ? (blocked.reason || "این نسخه دیگر پشتیبانی نمی‌شود.")
+        : mandatoryUpdate
+          ? "این به‌روزرسانی اجباری است. برای استفاده دوباره از ELORA باید نسخه جدید را نصب کنید."
+          : "این نسخه دیگر پشتیبانی نمی‌شود. لطفاً ELORA را به‌روزرسانی کنید.";
+      return json({ blocked: true, mandatoryUpdate: mandatoryUpdate, reason, installedVersionCode: installedCode, latest: latest || null });
     }
     if (!latest) return json({ blocked: false, updateAvailable: false, latest: null });
-    const updateAvailable = latest.version_code > installedCode;
-    return json({ blocked: false, updateAvailable, forceUpdate: updateAvailable && latest.force_update === 1, latest });
+    return json({ blocked: false, updateAvailable: latest.version_code > installedCode, forceUpdate: false, latest });
   }
 
   if (path === "/api/admin/login" && method === "POST") {
